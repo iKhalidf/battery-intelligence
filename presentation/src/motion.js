@@ -134,6 +134,20 @@ export function animate(section,tl,step,enter,render,reduce){
       }
       if(step)fade('.error-mark',enter?2.46:0,.12)
       break
+    case 'late':
+    case 'protocols':
+    case 'timedrop':
+    case 'timing':
+    case 'calibration':{
+      const bars=all('.audit-bar')
+      fade('.audit-row',.17,.12,.43)
+      draw('.audit-line',.3,.1,.6)
+      if(bars.length)tl.fromTo(bars,{scaleX:0,transformOrigin:'left center'},{scaleX:1,duration:.82,stagger:.12},.24)
+      fade('.audit-point',.45,.06,.45)
+      fade('.audit-tile',.46,.03,.4)
+      fade('.audit-value',.71,.08,.42)
+      break
+    }
     case 'close':
       tl.fromTo(all('.takeaway'),{opacity:0,y:24},{opacity:1,y:0,duration:.65,stagger:.35},.15)
       tl.fromTo(all('.object'),{rotation:-5,scale:.88},{rotation:0,scale:1,duration:2.17},0)

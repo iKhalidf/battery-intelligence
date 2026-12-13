@@ -34,7 +34,7 @@ const cells=[...document.querySelectorAll('.twins .product')]
 const commentary=[
   'State of health (SOH) expresses measured discharge capacity as a percentage of the nominal 1.1 Ah capacity. The cutaway is illustrative.',
   'Advance once. Both cells can be fully charged, yet the left cell holds only 85.6% of its rated capacity and the right holds 98.2%. These are the extremes among 121 cells at cycle 400. The bars compare two cells at one point in time. Cycle count alone cannot explain that gap.',
-  'The Stanford–MIT–Toyota Research Institute dataset yielded 100,456 retained cycle summaries. Each cylinder represents one cell. The arrangement does not encode protocol or health. Source: Severson et al. (2019).'
+  'The Stanford–MIT–Toyota Research Institute dataset yielded 100,456 retained cycle summaries. The study reported 72 policies. The retained data contain 68 distinct combinations of charge rates and switch points. Each cylinder represents one cell. The arrangement does not encode protocol or health. Source: Severson et al. (2019).'
 ]
 commentary.push(...content.map(row=>row[3]))
 const fallback=Object.values(import.meta.glob('./assets/population.webp',{eager:true,import:'default'}))[0]

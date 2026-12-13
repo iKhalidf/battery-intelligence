@@ -36,8 +36,11 @@ evidence('range',[2],'Measured endpoints across cells observed at cycle 400. Fil
          endpoints=at400.loc[[at400.soh_percent.idxmin(),at400.soh_percent.idxmax()],['cell_id','soh_percent']].to_dict('records'))
 assert (len(df),df.cell_id.nunique()) == (100456,124)
 in_paper('100,456','124 cells','72 fast-charging protocols')
-evidence('dataset',[3],'Retained cycle summaries. Protocol count from the paper citing Severson et al., not inferred from cycle rows.',
-         ['paper §3.1',csv],cells=df.cell_id.nunique(),cycles=len(df),protocols=72)
+policies = table('data/cell_protocols.csv')
+assert set(policies.cell_id)==set(df.cell_id) and policies.protocol.nunique()==68
+in_paper('68 distinct triples')
+evidence('dataset',[3],'Distinct charging settings in retained cells, grouped by C-rates and switch state of charge.',
+         ['paper §3.3',csv,'data/cell_protocols.csv'],cells=df.cell_id.nunique(),cycles=len(df),protocols=68)
 features = audit['feature_columns']
 assert features == run['features'] and len(features)==13 and sum('prior10' in v for v in features)==6
 assert (audit['nominal_capacity_ah'],audit['history_cycles'],audit['min_history_measurements']) == (1.1,10,3)
@@ -69,7 +72,7 @@ for row in metrics.itertuples():
     in_paper(f'{mae} & {mse} & {r2}')
     scores.append(dict(model=row.model,mae_pp=mae,mse_pp2=mse,R2=r2))
 assert len(scores)==4
-evidence('models',[7,8,13],'Held-out test. MAE averages the per-cell errors equally. MSE and R² pool all test cycles.',
+evidence('models',[7,8,18],'Held-out test. MAE averages the per-cell errors equally. MSE and R² pool all test cycles.',
          ['paper §3 and §4.1','results/holdout_metrics.csv','results/holdout_predictions.csv','results/run_details.json'],modelCount=len(scores),xgboostTrials=run['xgboost_trials'],scores=scores)
 bat = table('results/holdout_battery_mae.csv')
 diff = (bat[rf]-bat[xgb]).to_numpy()
@@ -97,7 +100,7 @@ reduction=round(100*(1-v[1]/v[0]),1)
 assert reduction==57.8 and list(feat.features)==[1,13,7]
 assert len({tuple(sorted(f)) for f in run['fold_selected_features'].values()})==1
 in_paper(reduction,*['%.3f'%n for n in v])
-evidence('ablation',[10,13],'Grouped five-fold validation, fixed XGBoost configuration. Reduction compares all predictors with cycle number alone. Selected set evaluated only in validation.',
+evidence('ablation',[10,18],'Grouped five-fold validation, fixed XGBoost configuration. Reduction compares all predictors with cycle number alone. Selected set evaluated only in validation.',
          ['paper §4.4','results/feature_comparison.csv','results/run_details.json'],reductionPercent=reduction,
          rows=[dict(features=int(row.features),name=row.feature_set,validationMAE_pp='%.3f'%row.cv_battery_mae_pp) for row in feat.itertuples()])
 shap=table('results/xgboost_shap_importance.csv')
@@ -110,8 +113,42 @@ last=curve.iloc[-1]
 m,p=last.soh_percent,last[xgb]
 assert last.cycle_number==170 and (round(m,2),round(p,2),round(p-m,2))==(75.14,86.66,11.52)
 in_paper('75.14','86.66','cycle 170')
-evidence('failure',[12,13],'Held-out cell b2c1. Final error = XGBoost estimate minus measured SOH. Curve uses recorded cycle numbers.',
+evidence('failure',[12,18],'Held-out cell b2c1. Final error = XGBoost estimate minus measured SOH. Curve uses recorded cycle numbers.',
          ['paper §4.3','results/holdout_predictions.csv'],cell='b2c1',cycle=170,measuredPercent=round(m,2),estimatedPercent=round(p,2),
          overestimate_pp=round(p-m,2),curveColumns=['cycle','measuredPercent','estimatedPercent'],curve=curve[['cycle_number','soh_percent',xgb]].values.tolist())
+audit_dir = 'results/audit/'
+splits = table(audit_dir+'splits.csv')
+held = splits.protocol_fold.eq(0)
+assert held.sum()==25 and splits.loc[held,'protocol'].nunique()==14
+assert splits.groupby('protocol').protocol_fold.nunique().max()==1
+assert splits.loc[splits.cell_fold==0,'protocol'].isin(splits.loc[splits.cell_fold!=0,'protocol']).sum()==13
+scores = {}
+for scheme in ['cell','protocol']:
+    frame = table(audit_dir+scheme+'_metrics.csv').set_index('variant')
+    assert frame.loc['pre_discharge','inputs']==8
+    scores[scheme] = {key:dict(cv=round(row.cv_mae,3),test=round(row.outer_battery_mae_pp,3))
+                      for key,row in frame.iterrows() if key in ['full','policy','cycle','no_time','change_only_time','pre_discharge']}
+    for row in scores[scheme].values():
+        in_paper(*(f'{v:.3f}' for v in row.values()))
+evidence('transfer',[14,15,16,18],'XGBoost per-cell MAE. Each split was tuned separately.',
+         ['paper Table 2',audit_dir+'cell_metrics.csv',audit_dir+'protocol_metrics.csv',audit_dir+'splits.csv'],
+         protocols=14,cells=25,inputs=8,**scores)
+bins = table(audit_dir+'cell_bins.csv').query("model=='full'")
+soh = bins.query("axis=='soh'").iloc[::-1]
+life = bins.query("axis=='life'")
+assert soh.cycles.sum()==life.cycles.sum()==20634
+assert soh.iloc[-1].cells==9 and soh.iloc[-1].cycles==260
+evidence('late',[13,18],'Equal-cell MAE with 95% cell-bootstrap intervals, original holdout.',
+         ['paper Table 3',audit_dir+'cell_bins.csv'],
+         rows=soh[['bin','cells','cycles','mae','low','high']].round(2).to_dict('records'),
+         first=round(life.iloc[0].mae,2),last=round(life.iloc[-1].mae,2))
+cal = table(audit_dir+'normalization.csv')
+assert cal.test.eq(20492).all() and cal.train.eq(79261).all()
+cal = cal.pivot(index='model',columns='target',values='outer_battery_mae_pp').round(3)
+cal = cal.loc[[xgb,rf,'Decision Tree','Ridge Regression']].reset_index()
+for row in cal.itertuples():
+    in_paper(f'{row.soh_percent:.3f} & {row.relative:.3f}')
+evidence('calibration',[17],'Both targets use the same cells and cycles after cycle 6.',
+         ['paper Table 4',audit_dir+'normalization.csv'],rows=cal.to_dict('records'))
 (here/'src/manifest.json').write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
 print('Verified all storyboard claims and reconstructed test scores.')

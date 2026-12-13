@@ -44,13 +44,13 @@
 .member figcaption{margin-top:29px;font-variant-numeric:tabular-nums}
 .member strong{display:block;font-size:38px;line-height:1.2;letter-spacing:-.035em;font-weight:635;color:var(--blue)}
 .member span{display:block;margin-top:12px;font-size:30px;letter-spacing:.036em;font-weight:470;color:#49687e}
-#overview{display:grid;grid-template-columns:repeat(4,397px);grid-auto-rows:236px;align-content:center;gap:18px 40px;padding:0 0 24px}
+#overview{display:grid;grid-template-columns:repeat(5,331px);grid-auto-rows:236px;align-content:center;gap:18px 34px;padding:0 0 24px}
 #overview button{font-size:23px;gap:8px;position:relative;align-self:start;min-width:0;padding:0}
-#overview .thumb{width:365px;height:205.3125px;box-shadow:0 6px 18px #0d43661a}
-#overview section{transform:scale(.1901041667)}
+#overview .thumb{width:331px;height:186.1875px;box-shadow:0 6px 18px #0d43661a}
+#overview section{transform:scale(.1723958333)}
 #overview #results .extra,#overview #failure .error-mark{opacity:1}
 #overview #results .hint{opacity:0}
-#overview button span.caption{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:386px}
+#overview button span.caption{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:331px}
 #stage:has(#overview:not([hidden])) nav{visibility:hidden}
 #thanks{background:radial-gradient(ellipse 71% 38% at 54% 64%,#cde3f6 0%,#e0eefb 63%,transparent 100%),linear-gradient(154deg,#eff6ff,#fff 50%,#e1eef9)}
 #thanks header{inset:76px 0 auto;text-align:center}

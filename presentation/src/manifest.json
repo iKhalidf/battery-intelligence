@@ -35,14 +35,15 @@
     "slides": [
       3
     ],
-    "context": "Retained cycle summaries. Protocol count from the paper citing Severson et al., not inferred from cycle rows.",
+    "context": "Distinct charging settings in retained cells, grouped by C-rates and switch state of charge.",
     "sources": [
-      "paper §3.1",
-      "data/battery_soh_cycles.csv"
+      "paper §3.3",
+      "data/battery_soh_cycles.csv",
+      "data/cell_protocols.csv"
     ],
     "cells": 124,
     "cycles": 100456,
-    "protocols": 72
+    "protocols": 68
   },
   "inputs": {
     "slides": [
@@ -106,7 +107,7 @@
     "slides": [
       7,
       8,
-      13
+      18
     ],
     "context": "Held-out test. MAE averages the per-cell errors equally. MSE and R² pool all test cycles.",
     "sources": [
@@ -236,7 +237,7 @@
   "ablation": {
     "slides": [
       10,
-      13
+      18
     ],
     "context": "Grouped five-fold validation, fixed XGBoost configuration. Reduction compares all predictors with cycle number alone. Selected set evaluated only in validation.",
     "sources": [
@@ -333,7 +334,7 @@
   "failure": {
     "slides": [
       12,
-      13
+      18
     ],
     "context": "Held-out cell b2c1. Final error = XGBoost estimate minus measured SOH. Curve uses recorded cycle numbers.",
     "sources": [
@@ -1201,6 +1202,163 @@
         75.143581,
         86.659225
       ]
+    ]
+  },
+  "transfer": {
+    "slides": [
+      14,
+      15,
+      16,
+      18
+    ],
+    "context": "XGBoost per-cell MAE. Each split was tuned separately.",
+    "sources": [
+      "paper Table 2",
+      "results/audit/cell_metrics.csv",
+      "results/audit/protocol_metrics.csv",
+      "results/audit/splits.csv"
+    ],
+    "protocols": 14,
+    "cells": 25,
+    "inputs": 8,
+    "cell": {
+      "full": {
+        "cv": 1.126,
+        "test": 1.131
+      },
+      "policy": {
+        "cv": 3.712,
+        "test": 3.717
+      },
+      "cycle": {
+        "cv": 2.668,
+        "test": 2.629
+      },
+      "no_time": {
+        "cv": 1.58,
+        "test": 1.433
+      },
+      "change_only_time": {
+        "cv": 1.324,
+        "test": 1.128
+      },
+      "pre_discharge": {
+        "cv": 1.109,
+        "test": 1.12
+      }
+    },
+    "protocol": {
+      "full": {
+        "cv": 1.4,
+        "test": 1.197
+      },
+      "policy": {
+        "cv": 3.708,
+        "test": 3.474
+      },
+      "cycle": {
+        "cv": 2.624,
+        "test": 2.812
+      },
+      "no_time": {
+        "cv": 1.615,
+        "test": 1.642
+      },
+      "change_only_time": {
+        "cv": 1.398,
+        "test": 1.324
+      },
+      "pre_discharge": {
+        "cv": 1.441,
+        "test": 1.194
+      }
+    }
+  },
+  "late": {
+    "slides": [
+      13,
+      18
+    ],
+    "context": "Equal-cell MAE with 95% cell-bootstrap intervals, original holdout.",
+    "sources": [
+      "paper Table 3",
+      "results/audit/cell_bins.csv"
+    ],
+    "rows": [
+      {
+        "bin": ">95",
+        "cells": 25,
+        "cycles": 11065,
+        "mae": 0.82,
+        "low": 0.62,
+        "high": 1.05
+      },
+      {
+        "bin": "90-95",
+        "cells": 25,
+        "cycles": 6034,
+        "mae": 1.15,
+        "low": 0.9,
+        "high": 1.42
+      },
+      {
+        "bin": "85-90",
+        "cells": 25,
+        "cycles": 1907,
+        "mae": 1.55,
+        "low": 1.08,
+        "high": 2.21
+      },
+      {
+        "bin": "80-85",
+        "cells": 25,
+        "cycles": 1368,
+        "mae": 1.22,
+        "low": 0.64,
+        "high": 2.18
+      },
+      {
+        "bin": "<=80",
+        "cells": 9,
+        "cycles": 260,
+        "mae": 1.87,
+        "low": 0.86,
+        "high": 3.82
+      }
+    ],
+    "first": 0.75,
+    "last": 1.47
+  },
+  "calibration": {
+    "slides": [
+      17
+    ],
+    "context": "Both targets use the same cells and cycles after cycle 6.",
+    "sources": [
+      "paper Table 4",
+      "results/audit/normalization.csv"
+    ],
+    "rows": [
+      {
+        "model": "Bayesian-tuned XGBoost",
+        "relative": 0.87,
+        "soh_percent": 1.132
+      },
+      {
+        "model": "Random Forest",
+        "relative": 0.858,
+        "soh_percent": 1.165
+      },
+      {
+        "model": "Decision Tree",
+        "relative": 1.136,
+        "soh_percent": 1.38
+      },
+      {
+        "model": "Ridge Regression",
+        "relative": 2.021,
+        "soh_percent": 2.08
+      }
     ]
   }
 }

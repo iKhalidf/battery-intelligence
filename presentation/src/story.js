@@ -83,7 +83,7 @@ function algorithms(){
 function results(){
  const start=568,run=765,scale=x=>start+run*x/2.25
  const axes=repeat(5,i=>path(`M${scale(i*.5)} 345 V858`,grid,2,'')+label(scale(i*.5),907,(i*.5).toFixed(1),27,muted,480,'middle'))
- return title('Error on unseen cells',`Mean absolute error (MAE) gives each of the ${S.testCells} cells equal weight.`)+
+ return title('Error on unseen cells',`Full-cycle models · Mean absolute error (MAE) weights all ${S.testCells} test cells equally.`)+
  svg('Held-out cell-weighted MAE with cycle-pooled MSE and R squared on the next step',
  label(start,307,'MAE · SOH points',31,muted,580)+axes+
  label(1545,307,'MSE · points²',30,muted,580,'middle','extra')+label(1732,307,'R²',30,muted,580,'middle','extra')+
@@ -169,14 +169,93 @@ function curves(){
  label(1459,211,'overestimated',43,orange,500,'middle','error-mark'))+
  cap('XGBoost missed the sharp decline near the end of this cell’s life.')
 }
+const T=d.transfer,L=d.late
+const auditRow=body=>'<g class="audit-row">'+body+'</g>'
+const auditValue=(x,y,n,color=ink,align='start',size=40)=>label(x,y,format(n),size,color,630,align,'audit-value')
+function lateLife(){
+ const x=v=>520+v*242
+ return title('How certain are late-life estimates?','Only nine test cells reached 80% SOH or below.')+
+ svg('Mean absolute error by measured health with 95% cell-bootstrap intervals',
+ label(150,318,'SOH band',32,muted)+label(434,318,'Cells',32,muted,500,'end')+
+ label(520,318,'MAE · SOH points',32,muted)+label(1625,318,'95% interval',32,muted,500,'middle')+
+ repeat(5,i=>path('M'+x(i)+' 355 V863',grid,2,'')+label(x(i),909,i,28,muted,480,'middle'))+
+ L.rows.map((r,i)=>{
+   const y=407+101*i,c=i===4?orange:blue
+   return auditRow(label(150,y+12,r.bin.replace('<=','≤').replace('-','–')+'%',38,c,600)+
+     label(434,y+12,r.cells,36,ink,500,'end')+path('M'+x(r.low)+' '+y+' H'+x(r.high),c,5,'audit-line')+
+     dot(x(r.mae),y,12,c,'audit-point')+label(x(r.mae),y-20,r.mae.toFixed(2),29,c,620,'middle','audit-value')+
+     label(1625,y+12,r.low.toFixed(2)+' – '+r.high.toFixed(2),34,c,550,'middle'))
+ }).join(''))+cap('The lowest band contains 260 cycles. Resampling whole cells gives a wide interval.')
+}
+function protocols(){
+ const bars=['cv','test'].map((key,i)=>{
+   const y=444+i*270
+   return label(880,y-46,i?'Held-out test':'Five-fold validation',37,ink,570)+
+    ['cell','protocol'].map((kind,j)=>{
+      const val=T[kind].full[key],w=val*506,cy=y+81*j
+      return auditRow(rect(880,cy,w,40,j?teal:blue,'audit-bar',4)+auditValue(904+w,cy+33,val))
+    }).join('')
+ }).join('')
+ return title('Does accuracy hold on unseen protocols?','The second split holds out entire charging protocols. We retuned XGBoost for each split.')+
+ svg('Full-model error under cell and protocol grouping',
+ label(150,501,T.protocols,155,blue,650,'start','audit-point')+
+ label(150,582,'unseen protocols',58,ink,580)+label(151,666,T.cells+' test cells',44,muted)+
+ path('M770 315 V860',grid,2,'')+
+ dot(890,299,11,blue,'')+label(915,309,'By cell',30,ink)+dot(1080,299,11,teal,'')+label(1105,309,'By protocol',30,ink)+
+ label(1755,309,'MAE · SOH points',30,muted,480,'end')+bars)+
+ cap('Validation error rose more than test error. The two holdouts share only two cells.')
+}
+function chargeTime(){
+ const rows=[['Protocol only','policy'],['Cycle only','cycle'],['No charge time','no_time'],['Restore change only','change_only_time'],['All 13 inputs','full']]
+ const x=v=>605+v*295
+ return title('What does charge time add?','We removed all three charge-time features, then restored only the change from the prior median.')+
+ svg('XGBoost error on 14 unseen protocols, lower is better',
+ label(605,313,'Test MAE · SOH points',32,muted,520)+
+ repeat(4,i=>path('M'+x(i)+' 354 V873',grid,2,'')+label(x(i),919,i,28,muted,490,'middle'))+
+ rows.map(([name,key],i)=>{
+   const v=T.protocol[key].test,y=405+105*i
+   return auditRow(label(150,y+13,name,38,ink,520)+rect(605,y-19,x(v)-605,38,[silver,silver,orange,teal,blue][i],'audit-bar',4)+
+     auditValue(x(v)+23,y+13,v))
+ }).join(''))+cap('On unseen protocols, the change from a cell’s own median recovered much of the lost accuracy.')
+}
+function timing(){
+ const results=[['Charge complete','pre_discharge',teal,'8 inputs'],['Discharge complete','full',blue,'13 inputs']]
+ return title('Can we estimate SOH before discharge?','At charge completion, we know the cycle count, charge time, resistance and prior readings.')+
+ svg('Test errors at charge completion and discharge completion for two separate holdouts',
+ label(150,610,'Test MAE',37,muted,550)+label(150,657,'SOH points',31,muted,450)+
+ label(150,759,'Original holdout',37,ink,540)+label(150,870,'Unseen protocols',37,ink,540)+
+ path('M150 432 H1760',silver,4,'audit-line')+
+ results.map(([name,key,c,n],i)=>{
+   const x=811+i*621
+   return auditRow(label(x,366,name,44,c,610,'middle')+dot(x,432,18,c,'audit-point')+
+    label(x,515,n,34,muted,540,'middle')+
+    repeat(i?13:8,j=>rect(x+28*(j-(i?6:3.5))-9,569,18,40,c,'audit-tile',3))+
+    auditValue(x,766,T.cell[key].test,c,'middle',66)+auditValue(x,877,T.protocol[key].test,c,'middle',66))
+ }).join('')+path('M150 687 H1750',grid,2,''))+
+ cap('Removing current-cycle temperature features changed test MAE by less than 0.011 points on either split.')
+}
+function calibration(){
+ const x=v=>618+v*474
+ return title('What counts as 100% health?','We compared the rated 1.1 Ah with each cell’s median capacity over cycles 2–6.')+
+ svg('Nominal and initial-capacity targets compared after cycle six',
+ dot(161,318,11,blue,'')+label(187,328,'Rated capacity',33,ink,510)+dot(521,318,11,teal,'')+label(547,328,'Initial capacity',33,ink,510)+
+ label(1735,328,'Test MAE · SOH points',32,muted,480,'end')+
+ repeat(4,i=>path('M'+x(.5+i*.5)+' 381 V873',grid,2,'')+label(x(.5+i*.5),919,(.5+i*.5).toFixed(1),28,muted,490,'middle'))+
+ d.calibration.rows.map((r,i)=>{
+   const y=447+121*i,a=x(r.relative),b=x(r.soh_percent)
+   return auditRow(label(150,y+14,shortName(r.model),39,ink,550)+path('M'+a+' '+y+' H'+b,silver,5,'audit-line')+
+     dot(a,y,12,teal,'audit-point')+dot(b,y,12,blue,'audit-point')+auditValue(a-24,y+13,r.relative,teal,'end',36)+
+     auditValue(b+24,y+13,r.soh_percent,blue,'start',36))
+ }).join(''))+cap('All four models improved after calibration, which requires five early discharge measurements.')
+}
 function conclusion(){
- const lines=['Measurements improve estimation.','Fewer features may suffice.','Rapid degradation remains difficult.']
+ const lines=['Sensors beat cycle count alone.','We can estimate SOH after charging.','Late-life accuracy is uncertain.']
  return '<div class="light"></div>'+cell(1362,95,315,true)+svg('Three findings from validation and the held-out test',
  lines.map((line,i)=>{
    const y=314+i*217
    let icon
    if(i===0)icon=A.rows.slice(0,2).map((r,j)=>rect(148,y-37+j*42,51*r.validationMAE_pp,21,j?blue:silver,'',3)).join('')
-   if(i===1)icon=repeat(13,j=>rect(148+j*11,y-34,7,68,j<7?teal:grid,'',2))
+   if(i===1)icon=repeat(13,j=>rect(148+j*11,y-34,7,68,j<T.inputs?teal:grid,'',2))
    if(i===2)icon=[0,1].map(j=>path(F.curve.map(([cycle,m,p],k)=>(k?'L':'M')+(148+cycle*.83)+' '+(y+42-((j?p:m)-75)*3.65)).join(' '),j?orange:blue,3,'')).join('')
    return `<g class="takeaway">${icon}${label(355,y+16,line,53,i===2?ink:blue,580)}</g>`
  }).join(''))
@@ -217,7 +296,7 @@ function resources(){
      '<span class="resource-name">GitHub repository'+arrow+'</span></a></div>'
 }
 export const content=[
- ['features','From measurements to features',featureMatrix,'Seven readings describe the current cycle. Temperature contributes its mean, minimum, maximum and range. For resistance, mean temperature and charge time, we compute the prior median and the difference from it. Each median needs at least three valid observations among the previous ten.'],
+ ['features','Cycle features',featureMatrix,'Seven readings describe the current cycle. Temperature contributes its mean, minimum, maximum and range. For resistance, mean temperature and charge time, we compute the prior median and the difference from it. Each median needs at least three valid observations among the previous ten.'],
  ['target','Measuring health',target,'We divide measured discharge capacity by the nominal 1.1 Ah and multiply by 100. Both charge and discharge capacity are excluded from the predictors. The estimator uses cycle summaries, so this is a current-cycle estimate.'],
  ['split','Unseen batteries',split,'We kept 25 cells untouched until final testing. Within the 99 training cells, five groups took turns as the validation set. The highlighted groups contain 20, 20, 20, 20 and 19 cells. The physical arrangement is illustrative.'],
  ['models','Four regressors',algorithms,'Ridge fits a linear model with an L2 penalty. A tree splits observations into regions. A forest averages randomized trees. XGBoost adds trees sequentially to reduce its regularized loss. Optuna used a tree-structured Parzen estimator to tune XGBoost in 40 trials.'],
@@ -226,7 +305,12 @@ export const content=[
  ['ablation','Measurements matter',ablation,'The reduction compares all 13 predictors with cycle number alone. We held the XGBoost settings fixed. Mutual information selected the same seven features in every training fold. Their small validation advantage does not establish better performance on unseen test cells.'],
  ['importance','Feature importance',importance,'Advance from the four largest contributions to all 13 predictors. We sampled 100 cycles per test cell and gave each cell equal weight. Contributions measure model reliance and do not identify physical causes.'],
  ['failure','When the model fails',curves,'The solid line is measured SOH. The dashed line is the XGBoost estimate. Advance to reveal the final gap. All 170 recorded pairs are shown. This was the highest-error test cell for all four models.'],
- ['close','What we learned',conclusion,'Sensor measurements and history cut validation error by 57.8%. Seven predictors performed similarly in validation. The large miss on b2c1 shows why average error alone is insufficient.'],
+ ['late','Late-life uncertainty',lateLife,`The dots show XGBoost MAE per cell and the lines show 95% intervals from 5,000 cell resamples. The lowest bin contains only nine cells. Across all 25 cells, MAE rose from ${L.first} points in the first fifth of recorded life to ${L.last} in the last fifth.`],
+ ['protocols','Unseen protocols',protocols,'Thirteen original test cells shared a protocol with training cells. We grouped by both charge rates and the switching state of charge. With the same 99 development cells and fixed settings, grouping by protocol also increased validation error. Both holdouts stayed within the training range of charge times.'],
+ ['timedrop','Charge-time ablation',chargeTime,'The first two rows use protocol settings or cycle number alone. The third keeps the other ten predictors. The fourth restores only the difference between current charge time and the cell’s recent median. We refitted each model using the full model’s settings.'],
+ ['timing','Before discharge',timing,'The charge-completion model keeps the cycle count, charge time, resistance, three prior medians and two deviations. Resistance was measured during charging. No current temperature summary enters this estimate. Similar average errors do not establish equivalence.'],
+ ['calibration','Capacity reference',calibration,'The rated capacity makes 80% SOH equal to 0.88 Ah for every cell. The alternative needs five early discharges. Both fits use identical cycles after cycle 6. The target changes, so lower error alone does not make it preferable.'],
+ ['close','What we learned',conclusion,`Measurements cut validation error by 57.8% on cell folds. At charge completion, eight inputs gave ${T.protocol.pre_discharge.test} points of error on 25 cells from 14 unseen protocols. Only nine original test cells reached 80% SOH or below.`],
  ['team','Our team',team,'Khalid AlAmoudi, Ali Karzon, Muhannad AlGhazali and Osama AlSaadi.'],
  ['thanks','Thank you',resources,'Open the paper for the full study or visit GitHub for the dataset, notebook and model.']
 ]

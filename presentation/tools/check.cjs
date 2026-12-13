@@ -7,7 +7,7 @@ const flags=new Set(process.argv.slice(2))
 const fallback=flags.has('--fallback')
 const fast=flags.has('--fast')||fallback
 const smoke=flags.has('--smoke')
-const effective=[1,2,2,3,4,5,6,7,8,8,9,10,11,11,12,12,13,14,15]
+const effective=[1,2,2,3,4,5,6,7,8,8,9,10,11,11,12,12,13,14,15,16,17,18,19,20]
 const pad=i=>String(i).padStart(2,'0')
 async function run(){
  assert.ok(fs.readFileSync('index.html').equals(fs.readFileSync('dist/index.html')))
@@ -61,13 +61,23 @@ async function run(){
      assert.equal(await page.locator('.rank-bar').count(),13)
      assert.equal(await page.locator('.ranking').evaluate(el=>Number(getComputedStyle(el).opacity)),phase)
    }
-   if(i===14){
+   if(i===13)assert.equal(await page.locator('#late .audit-point').count(),5)
+   if(i>=14&&i<=17){
+     const values=await page.locator('section:visible .audit-value').allTextContents()
+     assert.deepEqual(values,[
+       ['1.126','1.400','1.131','1.197'],
+       ['3.474','2.812','1.642','1.324','1.197'],
+       ['1.120','1.194','1.131','1.197'],
+       ['0.870','1.132','0.858','1.165','1.136','1.380','2.021','2.080']
+     ][i-14])
+   }
+   if(i===19){
      await page.locator('#team img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())))
      assert.deepEqual(await page.locator('#team .member span').allTextContents(),['2445931','2445963','2445944','2445965'])
      assert.deepEqual(await page.locator('#team .member strong').allTextContents(),['Khalid AlAmoudi','Ali Karzon','Muhannad AlGhazali','Osama AlSaadi'])
      assert.ok(await page.locator('#team .colour').evaluateAll(imgs=>imgs.every(img=>getComputedStyle(img).opacity==='1')))
    }
-   if(i===15){
+   if(i===20){
      const shots=page.locator('#thanks img')
      assert.equal(await shots.count(),4)
      await shots.evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())))
@@ -90,12 +100,15 @@ async function run(){
  assert.ok(await page.locator('aside').isVisible())
  await key('Escape')
  await key('o')
- assert.equal(await page.locator('#overview button').count(),15)
- if(!smoke)await capture('overview')
+ assert.equal(await page.locator('#overview button').count(),20)
+ if(!smoke){
+   await page.mouse.move(0,0)
+   await capture('overview')
+ }
  await page.locator('#overview button').last().click()
- await ready(15)
+ await ready(20)
  await key('r')
- await ready(15)
+ await ready(20)
  await key('o')
  await page.locator('#overview button').nth(7).click()
  await ready(8)
