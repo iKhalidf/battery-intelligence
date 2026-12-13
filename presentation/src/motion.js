@@ -24,6 +24,14 @@ export function animate(section,tl,step,enter,render,reduce){
     if(all('.object').length)tl.fromTo(all('.object'),{scale:.93,opacity:0},{scale:1,opacity:1,duration:.82},0)
   }
   switch(section.id){
+    case 'thanks':
+      tl.fromTo(all('.paper-stack'),{opacity:0,y:35},{opacity:1,y:0,duration:.74},.07)
+        .fromTo(all('.left-page'),{x:0,rotation:0},{x:-146,rotation:-10,duration:.96},.32)
+        .fromTo(all('.right-page'),{x:0,rotation:0},{x:146,rotation:10,duration:.96},.32)
+        .fromTo(all('.macbook'),{opacity:0,y:36},{opacity:1,y:0,duration:.82},.18)
+        .fromTo(all('.resource-name'),{opacity:0,y:10},{opacity:1,y:0,duration:.54,stagger:.12},.66)
+        .fromTo(all('.repo-scroll'),{yPercent:0,y:0},{yPercent:-100,y:415,duration:1.38,ease:'power2.inOut'},1.28)
+      break
     case 'team':
       // Crossfade two registered layers so skin tones stay natural throughout.
       tl.fromTo(all('.portrait'),{opacity:0,y:14},{opacity:1,y:0,duration:.58},0)

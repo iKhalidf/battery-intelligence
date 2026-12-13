@@ -1,8 +1,10 @@
 import {defineConfig} from 'vite'
-import {readFileSync,copyFileSync} from 'node:fs'
+import {readFileSync,copyFileSync,existsSync} from 'node:fs'
 import {resolve} from 'node:path'
+const paper=existsSync(resolve('../paper/main.pdf'))?resolve('../paper/main.pdf'):resolve('paper.pdf')
 export default defineConfig({
   base:'./',
+  define:{__PAPER_BASE64__:JSON.stringify(readFileSync(paper).toString('base64'))},
   build:{assetsInlineLimit:6_000_000,cssCodeSplit:false, rollupOptions:{output:{inlineDynamicImports:true,format:'iife'}}},
   plugins:[{
     name:'presentation-source',
@@ -31,6 +33,7 @@ export default defineConfig({
       }
     },
     writeBundle(options){
+      copyFileSync(paper,resolve(options.dir,'paper.pdf'))
       // The root file must also work when copied or opened directly from Explorer.
       copyFileSync(resolve(options.dir,'index.html'), resolve('index.html'))
     }

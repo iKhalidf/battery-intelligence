@@ -4,6 +4,10 @@ import khalid from './assets/team/khalid.webp'
 import ali from './assets/team/ali.webp'
 import muhannad from './assets/team/muhannad.webp'
 import osama from './assets/team/osama.webp'
+import firstPage from './assets/links/page-1.png'
+import secondPage from './assets/links/page-2.png'
+import resultsPage from './assets/links/page-3.png'
+import repositoryShot from './assets/links/repository.png'
 const {inputs:I,split:S,models:M,uncertainty:U,repeats:R,ablation:A,importance:H,failure:F}=d
 const ink='#102f46',blue='#075985',teal='#0e8098',muted='#536e84',grid='#c6d9e8',orange='#c26b37',silver='#7298b5'
 const path=(v,c=blue,w=4,cls='trace',more='')=>`<path class="${cls}" d="${v}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${more}/>`
@@ -191,6 +195,27 @@ function team(){
       '<figcaption><strong>'+name+'</strong><span>'+id+'</span></figcaption></figure>'
   ).join('')+'</div>'
 }
+function resources(){
+ const repo='https://github.com/iKhalidf/battery-intelligence'
+ const hosted=location.hostname.endsWith('.vercel.app')
+ const pdf=hosted?'./paper.pdf':URL.createObjectURL(new Blob(
+   [Uint8Array.from(atob(__PAPER_BASE64__),char=>char.charCodeAt(0))],{type:'application/pdf'}))
+ const arrow='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5 M5 5 H19 V19"/></svg>'
+ return title('Thank you')+
+   '<div class="destinations">'+
+   '<a class="paper-link" href="'+pdf+'" target="_blank" rel="noopener noreferrer" aria-label="Open the research paper (PDF)">'+
+     '<div class="paper-stack" aria-hidden="true">'+
+       '<img class="sheet left-page" src="'+secondPage+'" alt="">'+
+       '<img class="sheet right-page" src="'+resultsPage+'" alt="">'+
+       '<img class="sheet front-page" src="'+firstPage+'" alt="">'+
+     '</div><span class="resource-name">Paper (PDF)'+arrow+'</span></a>'+
+   '<a class="repo-link" href="'+repo+'" target="_blank" rel="noopener noreferrer" aria-label="Open the GitHub repository">'+
+     '<div class="macbook" aria-hidden="true"><div class="lid"><div class="glass">'+
+       '<div class="mac-bar"><i></i><i></i><i></i><span>github.com/iKhalidf/battery-intelligence</span></div>'+
+       '<div class="repo-window"><img class="repo-scroll" src="'+repositoryShot+'" alt=""></div>'+
+     '</div></div><div class="keyboard-base"></div></div>'+
+     '<span class="resource-name">GitHub repository'+arrow+'</span></a></div>'
+}
 export const content=[
  ['features','From measurements to features',featureMatrix,'Seven readings describe the current cycle. Temperature contributes its mean, minimum, maximum and range. For resistance, mean temperature and charge time, we compute the prior median and the difference from it. Each median needs at least three valid observations among the previous ten.'],
  ['target','Measuring health',target,'We divide measured discharge capacity by the nominal 1.1 Ah and multiply by 100. Both charge and discharge capacity are excluded from the predictors. The estimator uses cycle summaries, so this is a current-cycle estimate.'],
@@ -202,7 +227,8 @@ export const content=[
  ['importance','Feature importance',importance,'Advance from the four largest contributions to all 13 predictors. We sampled 100 cycles per test cell and gave each cell equal weight. Contributions measure model reliance and do not identify physical causes.'],
  ['failure','When the model fails',curves,'The solid line is measured SOH. The dashed line is the XGBoost estimate. Advance to reveal the final gap. All 170 recorded pairs are shown. This was the highest-error test cell for all four models.'],
  ['close','What we learned',conclusion,'Sensor measurements and history cut validation error by 57.8%. Seven predictors performed similarly in validation. The large miss on b2c1 shows why average error alone is insufficient.'],
- ['team','Our team',team,'Khalid AlAmoudi, Ali Karzon, Muhannad AlGhazali and Osama AlSaadi.']
+ ['team','Our team',team,'Khalid AlAmoudi, Ali Karzon, Muhannad AlGhazali and Osama AlSaadi.'],
+ ['thanks','Thank you',resources,'Open the paper for the full study or visit GitHub for the dataset, notebook and model.']
 ]
 export function addSlides(){
  for(const [id,name,make] of content){

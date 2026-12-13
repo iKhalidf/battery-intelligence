@@ -7,7 +7,7 @@ const flags=new Set(process.argv.slice(2))
 const fallback=flags.has('--fallback')
 const fast=flags.has('--fast')||fallback
 const smoke=flags.has('--smoke')
-const effective=[1,2,2,3,4,5,6,7,8,8,9,10,11,11,12,12,13,14]
+const effective=[1,2,2,3,4,5,6,7,8,8,9,10,11,11,12,12,13,14,15]
 const pad=i=>String(i).padStart(2,'0')
 async function run(){
  assert.ok(fs.readFileSync('index.html').equals(fs.readFileSync('dist/index.html')))
@@ -67,7 +67,18 @@ async function run(){
      assert.deepEqual(await page.locator('#team .member strong').allTextContents(),['Khalid AlAmoudi','Ali Karzon','Muhannad AlGhazali','Osama AlSaadi'])
      assert.ok(await page.locator('#team .colour').evaluateAll(imgs=>imgs.every(img=>getComputedStyle(img).opacity==='1')))
    }
-   const outside=await page.locator('section:visible').evaluate(s=>[...s.querySelectorAll('text,header,p,.foot,h2,.product,figcaption')].filter(el=>{
+   if(i===15){
+     const shots=page.locator('#thanks img')
+     assert.equal(await shots.count(),4)
+     await shots.evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())))
+     assert.equal(await page.locator('#thanks .repo-link').getAttribute('href'),'https://github.com/iKhalidf/battery-intelligence')
+     const digest=await page.locator('#thanks .paper-link').evaluate(async a=>{
+       const bytes=await (await fetch(a.href)).arrayBuffer()
+       return [...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))]
+     })
+     assert.ok(Buffer.from(digest).equals(require('node:crypto').createHash('sha256').update(fs.readFileSync('dist/paper.pdf')).digest()))
+   }
+   const outside=await page.locator('section:visible').evaluate(s=>[...s.querySelectorAll('text,header,p,.foot,h2,.product,figcaption,.sheet,.macbook,.resource-name')].filter(el=>{
        const r=el.getBoundingClientRect()
        return r.x<0||r.y<0||r.right>1920||r.bottom>1080
    }).map(e=>e.textContent.slice(0,60)))
@@ -79,12 +90,12 @@ async function run(){
  assert.ok(await page.locator('aside').isVisible())
  await key('Escape')
  await key('o')
- assert.equal(await page.locator('#overview button').count(),14)
+ assert.equal(await page.locator('#overview button').count(),15)
  if(!smoke)await capture('overview')
  await page.locator('#overview button').last().click()
- await ready(14)
+ await ready(15)
  await key('r')
- await ready(14)
+ await ready(15)
  await key('o')
  await page.locator('#overview button').nth(7).click()
  await ready(8)

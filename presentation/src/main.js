@@ -153,6 +153,8 @@ function toggleOverview(){
     button.setAttribute('aria-current',String(i===current))
     const mini=s.cloneNode(true)
     mini.hidden=false
+    mini.inert=true
+    mini.querySelectorAll('a').forEach(a=>a.removeAttribute('href'))
     mini.querySelectorAll('[style]:not(.product)').forEach(el=>el.removeAttribute('style'))
     if(i===2||i===5){
       const img=new Image()
@@ -188,7 +190,7 @@ addEventListener('keydown',e=>{
   if(action){e.preventDefault();actions[action]()}
 })
 stage.addEventListener('click',e=>{
-  if(e.target.closest('nav,button,aside,#overview'))return
+  if(e.target.closest('a,nav,button,aside,#overview'))return
   if(!notes.hidden){notes.hidden=true;return}
   advance(1)
 })
