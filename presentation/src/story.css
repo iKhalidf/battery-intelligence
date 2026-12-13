@@ -30,6 +30,20 @@
 #failure .object:after{opacity:.14}
 #failure header p{margin-top:10px}
 #close .takeaway text{letter-spacing:-.036em}
+#team{background:radial-gradient(ellipse 72% 41% at 50% 53%,#c5dff4 0%,#e1effb 61%,transparent 95%),linear-gradient(157deg,#f4f9ff,#fff 51%,#e6f1fa)}
+#team header{inset:90px 0 auto;text-align:center}
+.lineup{position:absolute;inset:246px 72px auto;display:grid;grid-template-columns:repeat(4,1fr)}
+.member{margin:0;position:relative;min-width:0;text-align:center}
+.portrait{position:relative;height:512px;mask-image:linear-gradient(black 79%,transparent 100%)}
+.portrait img{height:auto;position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:block;width:425px}
+.member:nth-child(2) .portrait{mask-image:none;background:radial-gradient(ellipse 58px 9px at 45% 96%,#12324a62,transparent),radial-gradient(ellipse 136px 15px at 54% 88%,#20547840,transparent)}
+.member:nth-child(2) img{width:456px;bottom:15px;left:53%}
+.member:nth-child(3) img{width:406px;bottom:-23px;left:47%}
+.member:nth-child(4) img{width:429px}
+.portrait .mono{filter:grayscale(1) sepia(.55) saturate(1.85) hue-rotate(159deg) brightness(1.09);opacity:0}
+.member figcaption{margin-top:29px;font-variant-numeric:tabular-nums}
+.member strong{display:block;font-size:38px;line-height:1.2;letter-spacing:-.035em;font-weight:635;color:var(--blue)}
+.member span{display:block;margin-top:12px;font-size:30px;letter-spacing:.036em;font-weight:470;color:#49687e}
 #overview{display:grid;grid-template-columns:repeat(4,397px);grid-auto-rows:236px;align-content:center;gap:18px 40px;padding:0 0 24px}
 #overview button{font-size:23px;gap:8px;position:relative;align-self:start;min-width:0;padding:0}
 #overview .thumb{width:365px;height:205.3125px;box-shadow:0 6px 18px #0d43661a}

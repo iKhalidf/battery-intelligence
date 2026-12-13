@@ -11,7 +11,7 @@ Open `index.html` in Chrome or Edge. No server required.
 | O / N | Overview or notes |
 | Home / End | First or last slide |
 
-Slides 02, 08, 11 and 12 have a second reveal. Reduced motion skips animation. Slides 03 and 06 include stills for devices without WebGL.
+Slides 02, 08, 11 and 12 have a second reveal. Slide 14 introduces the team in sequence. Reduced motion skips animation. Slides 03 and 06 include stills for devices without WebGL.
 
 ## Build
 

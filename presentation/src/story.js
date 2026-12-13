@@ -1,5 +1,9 @@
 import d from './manifest.json'
 import './story.css'
+import khalid from './assets/team/khalid.webp'
+import ali from './assets/team/ali.webp'
+import muhannad from './assets/team/muhannad.webp'
+import osama from './assets/team/osama.webp'
 const {inputs:I,split:S,models:M,uncertainty:U,repeats:R,ablation:A,importance:H,failure:F}=d
 const ink='#102f46',blue='#075985',teal='#0e8098',muted='#536e84',grid='#c6d9e8',orange='#c26b37',silver='#7298b5'
 const path=(v,c=blue,w=4,cls='trace',more='')=>`<path class="${cls}" d="${v}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${more}/>`
@@ -173,6 +177,20 @@ function conclusion(){
    return `<g class="takeaway">${icon}${label(355,y+16,line,53,i===2?ink:blue,580)}</g>`
  }).join(''))
 }
+const members=[
+  ['Khalid AlAmoudi','2445931',khalid,'Wearing glasses and headphones'],
+  ['Ali Karzon','2445963',ali,'Lining up a pool shot'],
+  ['Muhannad AlGhazali','2445944',muhannad,'Holding a fishing line and his catch'],
+  ['Osama AlSaadi','2445965',osama,'Wearing a white thobe and lanyard']
+]
+function team(){
+  return title('Our team')+'<div class="lineup">'+members.map(([name,id,photo,action])=>
+    '<figure class="member"><div class="portrait">'+
+      '<img class="mono" alt="" aria-hidden="true" src="'+photo+'">'+
+      '<img class="colour" alt="'+action+'" src="'+photo+'"></div>'+
+      '<figcaption><strong>'+name+'</strong><span>'+id+'</span></figcaption></figure>'
+  ).join('')+'</div>'
+}
 export const content=[
  ['features','From measurements to features',featureMatrix,'Seven readings describe the current cycle. Temperature contributes its mean, minimum, maximum and range. For resistance, mean temperature and charge time, we compute the prior median and the difference from it. Each median needs at least three valid observations among the previous ten.'],
  ['target','Measuring health',target,'We divide measured discharge capacity by the nominal 1.1 Ah and multiply by 100. Both charge and discharge capacity are excluded from the predictors. The estimator uses cycle summaries, so this is a current-cycle estimate.'],
@@ -183,7 +201,8 @@ export const content=[
  ['ablation','Measurements matter',ablation,'The reduction compares all 13 predictors with cycle number alone. We held the XGBoost settings fixed. Mutual information selected the same seven features in every training fold. Their small validation advantage does not establish better performance on unseen test cells.'],
  ['importance','Feature importance',importance,'Advance from the four largest contributions to all 13 predictors. We sampled 100 cycles per test cell and gave each cell equal weight. Contributions measure model reliance and do not identify physical causes.'],
  ['failure','When the model fails',curves,'The solid line is measured SOH. The dashed line is the XGBoost estimate. Advance to reveal the final gap. All 170 recorded pairs are shown. This was the highest-error test cell for all four models.'],
- ['close','What we learned',conclusion,'Sensor measurements and history cut validation error by 57.8%. Seven predictors performed similarly in validation. The large miss on b2c1 shows why average error alone is insufficient.']
+ ['close','What we learned',conclusion,'Sensor measurements and history cut validation error by 57.8%. Seven predictors performed similarly in validation. The large miss on b2c1 shows why average error alone is insufficient.'],
+ ['team','Our team',team,'Khalid AlAmoudi, Ali Karzon, Muhannad AlGhazali and Osama AlSaadi.']
 ]
 export function addSlides(){
  for(const [id,name,make] of content){

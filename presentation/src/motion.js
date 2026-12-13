@@ -24,6 +24,16 @@ export function animate(section,tl,step,enter,render,reduce){
     if(all('.object').length)tl.fromTo(all('.object'),{scale:.93,opacity:0},{scale:1,opacity:1,duration:.82},0)
   }
   switch(section.id){
+    case 'team':
+      // Crossfade two registered layers so skin tones stay natural throughout.
+      tl.fromTo(all('.portrait'),{opacity:0,y:14},{opacity:1,y:0,duration:.58},0)
+      all('.member').forEach((member,i)=>{
+        const at=.56+i*.57
+        tl.fromTo(member.querySelector('.mono'),{opacity:.72},{opacity:0,duration:.96,ease:'sine.inOut'},at)
+          .fromTo(member.querySelector('.colour'),{opacity:0},{opacity:1,duration:.95,ease:'sine.inOut'},at)
+          .fromTo(member.querySelectorAll('strong,span'),{opacity:0,y:13},{opacity:1,y:0,stagger:.11,duration:.58},at+.2)
+      })
+      break
     case 'features':
       draw('.trace',.23,.105)
       fade('.node',.45,.105)

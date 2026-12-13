@@ -7,7 +7,7 @@ const flags=new Set(process.argv.slice(2))
 const fallback=flags.has('--fallback')
 const fast=flags.has('--fast')||fallback
 const smoke=flags.has('--smoke')
-const effective=[1,2,2,3,4,5,6,7,8,8,9,10,11,11,12,12,13]
+const effective=[1,2,2,3,4,5,6,7,8,8,9,10,11,11,12,12,13,14]
 const pad=i=>String(i).padStart(2,'0')
 async function run(){
  assert.ok(fs.readFileSync('index.html').equals(fs.readFileSync('dist/index.html')))
@@ -61,7 +61,13 @@ async function run(){
      assert.equal(await page.locator('.rank-bar').count(),13)
      assert.equal(await page.locator('.ranking').evaluate(el=>Number(getComputedStyle(el).opacity)),phase)
    }
-   const outside=await page.locator('section:visible').evaluate(s=>[...s.querySelectorAll('text,header,p,.foot,h2,.product')].filter(el=>{
+   if(i===14){
+     await page.locator('#team img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())))
+     assert.deepEqual(await page.locator('#team .member span').allTextContents(),['2445931','2445963','2445944','2445965'])
+     assert.deepEqual(await page.locator('#team .member strong').allTextContents(),['Khalid AlAmoudi','Ali Karzon','Muhannad AlGhazali','Osama AlSaadi'])
+     assert.ok(await page.locator('#team .colour').evaluateAll(imgs=>imgs.every(img=>getComputedStyle(img).opacity==='1')))
+   }
+   const outside=await page.locator('section:visible').evaluate(s=>[...s.querySelectorAll('text,header,p,.foot,h2,.product,figcaption')].filter(el=>{
        const r=el.getBoundingClientRect()
        return r.x<0||r.y<0||r.right>1920||r.bottom>1080
    }).map(e=>e.textContent.slice(0,60)))
@@ -73,8 +79,13 @@ async function run(){
  assert.ok(await page.locator('aside').isVisible())
  await key('Escape')
  await key('o')
- assert.equal(await page.locator('#overview button').count(),13)
+ assert.equal(await page.locator('#overview button').count(),14)
  if(!smoke)await capture('overview')
+ await page.locator('#overview button').last().click()
+ await ready(14)
+ await key('r')
+ await ready(14)
+ await key('o')
  await page.locator('#overview button').nth(7).click()
  await ready(8)
  await key('ArrowRight')
