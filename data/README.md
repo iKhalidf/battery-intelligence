@@ -13,11 +13,14 @@ Each median uses up to ten earlier cycles from the same cell and requires three 
 
 The split reserves 25 cells for testing. Five grouped folds use the other 99. Cell ID, batch, split and capacity are excluded from model inputs.
 
+[Cell protocols](cell_protocols.csv) records both C-rates and the switch state of charge. The study reports 72 policies. The 124 retained cells have 68 distinct parameter triples after merging identical settings across batches. We ignore the batch-three format suffix, read the final 5 in b2c12 as 5C and retain the original policy for each continued cell.
+
 ## Rebuild
 
 ```sh
 python -m pip install -r requirements.txt
 python prepare_dataset.py
+python prepare_protocols.py
 ```
 
 The script reads batch summaries using HTTP range requests, joins continued cells and removes incomplete or noisy records. It excludes 41 nonpositive capacities and four readings above 120% SOH.

@@ -122,6 +122,44 @@ def seed_comparison():
     save(fig, "seeds")
 
 
+def peers():
+    scores = pd.read_csv(RESULTS / "audit/peer_removal.csv").sort_values("remove_peers", ascending=False)
+    fig, ax = plt.subplots(figsize=(3.02, 2.28))
+    y = np.arange(len(scores))
+    ax.hlines(y, scores.control, scores.remove_peers, color="#91A3AA", lw=1.15)
+    ax.scatter(scores.control, y, s=18, facecolors="white", edgecolors=BLUE,
+               lw=1.1, label="Remove other cells", zorder=2)
+    ax.scatter(scores.remove_peers, y, s=10, color=RUST, marker="D",
+               label="Remove peers", zorder=3)
+    ax.set(yticks=y, yticklabels=scores.cell_id, ylim=(len(y)-0.45, -0.65),
+           xlim=(0, 8.1), xlabel="Cell MAE (SOH points)")
+    ax.grid(axis="x")
+    ax.legend(ncols=2, loc="lower center", bbox_to_anchor=(.5, 1), handletextpad=.12,
+              columnspacing=.65, borderaxespad=0)
+    save(fig, "peers")
+
+
+def bin_rows():
+    df = pd.read_csv(RESULTS / "audit/cell_bins.csv")
+    lines = []
+    for axis, title in [("soh", "Measured SOH"), ("life", "Fraction of recorded life")]:
+        rows = df[df.axis.eq(axis)]
+        lines.append(r"\midrule")
+        lines.append(r"\multicolumn{7}{@{}l}{\textit{" + title + r" (\%)}} \\")
+        labels = rows.bin.unique()
+        for label in labels[::-1] if axis == "soh" else labels:
+            group = rows[rows.bin.eq(label)].set_index("model")
+            row = group.loc["full"]
+            name = label.replace("-", "--").replace("<=80", r"$\leq 80$").replace(">95", "$>95$")
+            values = [name, str(row.cells), f"{row.cycles:,}", f"{row.label_sd:.2f}"]
+            for model in ["full", "cycle", "median"]:
+                x = group.loc[model]
+                values.append(f"{x.mae:.2f} [{x.low:.2f}, {x.high:.2f}]")
+            lines.append(" & ".join(values) + r" \\")
+    lines = [r"\newcommand{\binrows}{%", *lines, "}"]
+    (OUTPUT / "bins.tex").write_text("\n".join(lines) + "\n", encoding="ascii")
+
+
 if __name__ == "__main__":
     OUTPUT.mkdir(exist_ok=True)
     degradation()
@@ -129,3 +167,5 @@ if __name__ == "__main__":
     attribution()
     seed_comparison()
     case_studies()
+    peers()
+    bin_rows()

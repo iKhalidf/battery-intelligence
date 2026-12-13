@@ -15,6 +15,8 @@ At cycle 400, battery health ranged from **85.6% to 98.2%**. Adding sensor readi
 
 On 25 unseen cells, [mean absolute error](results/holdout_metrics.csv) was **1.131** SOH points for XGBoost and **1.168** for random forest. The [five additional splits](results/seed_stability/summary.csv) showed no consistent winner.
 
+At charge completion, XGBoost averaged **1.120** points on the original holdout and **1.194** on [25 cells from 14 unseen protocols](results/audit/). Only nine original test cells reached 80% SOH or below.
+
 <details>
 <summary>Reproduce the study</summary>
 
@@ -29,6 +31,8 @@ Run [the notebook](battery_soh_experiment.ipynb) from the repository root, then 
 
 ```sh
 python run_seed_stability.py
+python run_audit.py
+python verify_audit.py
 python make_report_figures.py
 python paper/figures.py
 ```

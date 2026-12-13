@@ -1,25 +1,50 @@
 \documentclass[sigconf,nonacm]{acmart}
-\usepackage{balance}
 \setlength{\emergencystretch}{1.5em}
 \settopmatter{printacmref=false,printfolios=true}
 \setcopyright{none}
 \hypersetup{hidelinks}
 \graphicspath{{figures/}}
-\title[State of Health Estimation Across Unseen Cells]{Lithium-Ion Battery State of Health Estimation\\Using Electrochemical Features}
-% Insert author names and affiliations here before submission.
-\author{}
-\renewcommand{\shortauthors}{}
+\input{figures/bins.tex}
+\title[State of Health Estimation Across Unseen Cells]{Lithium-Ion Battery State of Health Estimation\texorpdfstring{\\}{ }from Per-Cycle Summary Measurements}
+\newcommand{\teamdepartment}{Department of Artificial Intelligence}
+\newcommand{\teamcollege}{College of Computer Science and Engineering}
+\newcommand{\teamuniversity}{University of Jeddah}
+\newcommand{\teamlist}[1]{%
+  #1{Khalid AlAmoudi}{2445931}%
+  #1{Ali Karzon}{2445963}%
+  #1{Muhannad AlGhazali}{2445944}%
+  #1{Osama AlSaadi}{2445965}%
+}
+\newcommand{\registerauthor}[2]{%
+  \author{#1}\email{#2@uj.edu.sa}%
+  \affiliation{\department{\teamdepartment}\institution{\teamcollege, \teamuniversity}%
+    \city{Jeddah}\country{Saudi Arabia}}%
+}
+\teamlist{\registerauthor}
+\renewcommand{\shortauthors}{AlAmoudi, Karzon, AlGhazali and AlSaadi}
+\newcommand{\printauthor}[2]{%
+  \parbox[t]{.25\textwidth}{\centering
+    {\large\bfseries #1\par}
+    \vspace{2pt}{\normalsize\ttfamily\href{mailto:#2@uj.edu.sa}{#2@uj.edu.sa}\par}}%
+}
+\makeatletter
+\renewcommand{\@mkauthors@iii}{%
+  \global\setbox\mktitle@bx=\vbox{%
+  \unvbox\mktitle@bx\par\medskip\centering
+  \noindent\teamlist{\printauthor}\par
+  \vspace{7pt}
+  {\normalsize\teamdepartment\enspace\textperiodcentered\enspace\teamcollege\par}
+  {\normalsize\itshape\teamuniversity, Jeddah, Saudi Arabia\par}
+  \vspace{10pt}}%
+}
+\makeatother
 \begin{document}
 \begin{abstract}
-We estimated the state of health (SOH) of unseen lithium-ion cells using cycle count, resistance, temperature, and charge time.
-We compared four regressors on 100,456 cycles from 124 fast-charged cells.
-In grouped cross-validation, adding sensor measurements and their recent history reduced XGBoost's mean absolute error from 2.668 to 1.126 SOH percentage points.
-On 25 held-out cells, Bayesian-tuned XGBoost averaged 1.131 points of error per cell, compared with 1.168 for random forest.
-Their ranking varied across five additional battery splits.
-The largest error occurred on a cell that lost 22 SOH points in 170 cycles.
+We estimated lithium-ion state of health (SOH) at charge completion using 100,456 cycles from 124 cells. XGBoost averaged 1.120 SOH percentage points of absolute error per cell on 25 unseen cells and 1.194 on a second holdout of 25 cells from 14 unseen charging protocols. A retrospective model with full-cycle temperatures scored 1.131 and 1.197, respectively. Removing charge time and its history raised the latter error to 1.642. Cycle count alone scored 2.812 on unseen protocols. The gain therefore persisted without shared protocols, although protocol grouping raised full-model validation error from 1.126 to 1.400. Only nine cells in the original holdout reached 80\% SOH or below.
 \end{abstract}
 \keywords{battery health, gradient boosting, feature selection}
 \maketitle
+\hypersetup{pdfauthor={Khalid AlAmoudi, Ali Karzon, Muhannad AlGhazali, Osama AlSaadi}}
 \pagestyle{plain}
 
 \section{Introduction}
@@ -27,32 +52,33 @@ At cycle 400, measured SOH ranged from 85.6\% to 98.2\% among the 121 cells stil
 A model given only cycle number must assign the same estimate to every one of those cells.
 Resistance, temperature, and charging time may help distinguish cells that age at different rates.
 
-We estimate the fraction of nominal capacity a cell delivers at the end of each observed cycle. The model can use measurements from that cycle and earlier cycles of the same cell. Discharge capacity supplies the reference label. We exclude both charge and discharge capacity from the predictors.
+Consider a test station that must estimate deliverable capacity when charging ends. It has the charge duration, a resistance measurement and earlier cycle logs. Measuring the capacity of the upcoming discharge would require waiting for it to finish. We test whether these available inputs suffice and use a model with full-cycle temperatures as a retrospective benchmark.
 
-The evaluation asks how much the measurements reduce error beyond cycle count, whether a smaller feature set preserves that gain, and how consistently the best model transfers to unseen cells.
-We give every test cell equal weight because the longest record contains over thirteen times as many cycles as the shortest.
+We ask how much sensor summaries improve on cycle count and whether the gain persists when no training cell shares the test cell's charging protocol. We weight cells equally because record lengths differ more than thirteenfold.
 
 \section{Related Work}
 Severson et al.~\cite{severson2019} used early discharge curves to predict how many cycles a cell would complete before reaching 80\% of nominal capacity. We use their measurements to estimate current SOH throughout each cell's recorded life.
 
 Dai et al.~\cite{dai2024} estimated SOH with ridge regression on a subset of 25 long-lived Stanford--MIT cells. Their predictors included the time to peak temperature and features derived from voltage curves. Xiao et al.~\cite{xiao2024} used Bayesian optimization and TreeSHAP to study XGBoost on 15 cells, holding out one cell at a time. Both studies used information from within-cycle traces. Our inputs come from the per-cycle summaries alone.
 
-Wang et al.~\cite{wang2026} found that feature relevance depended on whether measurements came from charging or discharging. Our summaries combine temperature readings across a cycle, which limits that distinction. To test the value of the available measurements, we compare three feature sets with the same XGBoost settings.
+Wang et al.~\cite{wang2026} found that feature relevance depended on whether measurements came from charging or discharging. We therefore isolate the inputs available at charge completion.
 
 Sardar et al.~\cite{sardar2026} showed that model rankings changed when they held out complete batteries instead of random observations. We therefore group all model selection and evaluation by physical cell.
 
 \section{Methodology}
 \subsection{Dataset and target}
-The Stanford--MIT--Toyota Research Institute dataset contains commercial A123 lithium iron phosphate/graphite cells rated at 1.1\,Ah. The cells underwent 72 fast-charging protocols in a chamber at 30\,$^{\circ}$C, with a common 4C discharge protocol~\cite{severson2019}.
+Severson et al.~\cite{severson2019} report 72 fast-charging protocols for commercial A123 lithium iron phosphate/graphite cells tested at 30\,$^{\circ}$C with a common 4C discharge. They define end of life at 80\% of the 1.1\,Ah nominal capacity. Using the same denominator places their 0.88\,Ah threshold at 80\% SOH for every cell.
 
 Following the \href{https://github.com/rdbraatz/data-driven-prediction-of-battery-cycle-life-before-capacity-degradation}{authors' loading procedure}, we excluded five incomplete and six noisy cell records. We joined five cells that continued into the second batch, preserving their cycle order. The resulting 124 cells contributed 100,501 cycle summaries.
 
-For cell $i$ at cycle $t$, we divided the measured discharge capacity $Q_{i,t}$ by nominal capacity to obtain
+For cell $i$ at cycle $t$, the measured discharge capacity $Q_{i,t}$ gives
 \begin{equation}
   y_{i,t}=100\,\frac{Q_{i,t}}{1.1\,\mathrm{Ah}}.
   \label{eq:soh}
 \end{equation}
 We removed 41 zero-capacity records and four readings above 120\% of nominal capacity (1.49--2.88\,Ah). The remaining 100,456 observations spanned 75.0--99.8\% SOH (Figure~\ref{fig:life}).
+
+For a second target, we replaced 1.1\,Ah with each cell's median discharge capacity over cycles 2--6, skipping the atypical first cycle. All 124 cells had five readings. We refitted all four models with the original settings for both targets on identical cycles after cycle 6. Each cell's calibration capacity entered only its label.
 
 \begin{figure}[tb]
   \centering
@@ -65,17 +91,21 @@ We removed 41 zero-capacity records and four readings above 120\% of nominal cap
 \subsection{Feature construction}
 The seven current-cycle inputs were cycle number, internal resistance, charge time, and the minimum, mean, maximum, and range of temperature.
 For resistance, charge time, and mean temperature, we added the median over the preceding ten logged cycles and the difference between the current reading and that median.
-We required at least three valid prior readings for each median. This yields 13 predictors.
+We required at least three valid prior readings for each median. This yields 13 predictors. Neither charge nor discharge capacity enters the inputs.
+
+The charge-completion model uses eight inputs. It keeps cycle count, charge time, resistance, their two deviations from prior medians and all three prior medians. Resistance was measured during charging at 80\% state of charge~\cite{severson2019}. Removing all four current temperature summaries and the current temperature deviation prevents use of the upcoming discharge.
 
 We marked nonpositive resistance, charge times outside $(0,60]$ minutes, and inconsistent temperature summaries as missing. We constructed histories in cycle order before filtering labels.
 Of the retained cycles, 405 (0.40\%) lacked at least one predictor, mainly because the first cycles had too little history. XGBoost learned how to route missing values during training~\cite{chen2016}. For the other models, we fitted median imputation on each training fold and standardized the inputs to ridge regression.
 
 \subsection{Model selection}
-We sampled test cells within each batch using seed 42. The training set contained 99 cells and 79,822 cycles. The test set contained 25 cells and 20,634 cycles. We assigned the training cells to five folds stratified by batch. Cell identity and batch served only to organize the splits.
+We sampled test cells within each batch using seed 42. The training set contained 99 cells and 79,822 cycles. The test set contained 25 cells and 20,634 cycles. We assigned the training cells to five folds stratified by batch. Thirteen test cells shared a charging protocol with training cells.
 
-Ridge regression estimates a linear relationship with an $L_2$ penalty. A decision tree partitions the predictor space into regions with a common estimate. Random forest averages randomized trees~\cite{breiman2001}. XGBoost fits successive trees to reduce a regularized prediction loss~\cite{chen2016}.
+For the second split, we grouped cells by the two C-rates and the state of charge at the switch. The retained records contained 68 distinct triples after we merged matching settings across batches and ignored file-format suffixes. We drew 14 protocols at a time with seed 42 and accepted the first draw containing exactly 25 cells (19,416 cycles). We used five-fold GroupKFold on the other 54 protocols. No protocol crossed a fold boundary or the train--test boundary in this split.
 
-We tested six ridge, 15 decision tree, and six random forest configurations. For XGBoost, we ran 40 trials with Optuna's tree-structured Parzen estimator~\cite{akiba2019}. The first ten trials initialized the search. Appendix~\ref{app:settings} lists the search ranges.
+We compared ridge regression, a decision tree, random forest~\cite{breiman2001} and XGBoost~\cite{chen2016}.
+
+We repeated model selection independently for each split. We tested six ridge, 15 decision tree, and six random forest configurations. For XGBoost, we ran 40 trials with Optuna's tree-structured Parzen estimator~\cite{akiba2019}. The first ten trials initialized the search. Appendix~\ref{app:settings} lists the search ranges.
 
 \subsection{Evaluation}
 For $B$ cells, each with $n_i$ retained cycles, we averaged the mean absolute error (MAE) of each cell,
@@ -89,8 +119,12 @@ Here $t$ indexes retained observations. We chose the configuration with the lowe
 
 To assess sensitivity to the split, we drew five additional splits from the 99 training cells. Each run used 79 cells for training and 20 for evaluation. We retuned each model in three inner folds, using 20 trials for XGBoost and the same baseline grids. Each seed controlled the split, search, and stochastic estimators.
 
+We also grouped test errors by measured SOH and by cycle number divided by the cell's last retained cycle. These quantities served only for evaluation. Within each bin we averaged errors first within each contributing cell, then across cells. We resampled those cells with replacement 5,000 times, using the same draws for each model, and report the 2.5th and 97.5th percentiles. The constant baseline always predicts the training median.
+
 \subsection{Feature selection and attribution}
-We compared cycle number alone, all 13 predictors, and seven predictors selected by mutual information with SOH. In each fold, we fitted median imputation and ranked features using only the fitting cells. XGBoost then used the selected columns with their original missing values. All three comparisons used the settings chosen for the full feature set.
+Within each split, we held the full model's XGBoost settings fixed and refitted each feature set. We tested cycle count, the protocol triple alone and the two together. We then removed all three charge-time variables and separately restored only the deviation from the prior median.
+
+On the original folds we also selected seven predictors by mutual information with SOH. We fitted median imputation and ranked features using only the fitting cells. XGBoost used the selected columns with their original missing values.
 
 For the final 13-feature model, we calculated TreeSHAP contributions~\cite{lundberg2020} for 100 randomly sampled cycles per test cell. We averaged absolute contributions within each cell, then across the 25 cells.
 
@@ -115,11 +149,19 @@ The mean advantage was 0.037 SOH points. A paired bootstrap that resampled the 2
   \end{tabular*}
 \end{table}
 
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=0.91\textwidth]{case_studies.pdf}
+  \caption{Measured and estimated SOH for the cells with median and largest XGBoost MAE among the 25 test cells. The horizontal axes reflect the different record lengths.}
+  \Description{The model tracks the decline of b3c22. On b2c1, estimated SOH increasingly exceeds measured SOH as the cell loses capacity.}
+  \label{fig:cases}
+\end{figure*}
+
 \subsection{Sensitivity to the battery split}
 Across the five additional splits, XGBoost averaged $1.100\pm0.105$ points of MAE and random forest averaged $1.134\pm0.148$ (mean $\pm$ sample standard deviation). The decision tree averaged $1.412\pm0.316$ and ridge regression $2.081\pm0.246$.
 Random forest led on three splits. Two of those margins fell below 0.01 points (Figure~\ref{fig:seeds}).
 
-\begin{figure}[ht]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=0.96\columnwidth]{seeds.pdf}
   \caption{Errors on the same 20 held-out cells within each split. Lower values indicate better estimates.}
@@ -127,26 +169,18 @@ Random forest led on three splits. Two of those margins fell below 0.01 points (
   \label{fig:seeds}
 \end{figure}
 
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=0.98\textwidth]{case_studies.pdf}
-  \caption{Measured and estimated SOH for the cells with median and largest XGBoost MAE among the 25 test cells. The horizontal axes reflect the different record lengths.}
-  \Description{The model tracks the decline of b3c22. On b2c1, estimated SOH increasingly exceeds measured SOH as the cell loses capacity.}
-  \label{fig:cases}
-\end{figure*}
-
 \subsection{Error on rapid degradation}
 XGBoost's per-cell MAE ranged from 0.277 to 5.860 points, with a median of 0.892. Fifteen cells had MAE below one point.
 Figure~\ref{fig:cases} compares the median case with the largest error.
 
-Cell \texttt{b2c1} reached 75.14\% SOH by cycle 170, when XGBoost estimated 86.66\%. The model underestimated SOH by 0.42 points on average over the first 50 cycles, then overestimated it by 10.51 points over cycles 101--150. All four models recorded their largest cell-level MAE on this cell.
+Cell \texttt{b2c1} reached 75.14\% SOH by cycle 170, when XGBoost estimated 86.66\%. Its mean bias rose from $-0.42$ points in the first 50 cycles to $+10.51$ over cycles 101--150. All four models recorded their largest cell-level MAE on this cell.
 
 \subsection{Feature-set comparison}
-Adding measured and historical features reduced validation MAE by 57.8\% relative to cycle number alone (Figure~\ref{fig:features}). All five folds selected the same seven predictors. Their MAE was 0.015 points lower than that of the full model. The reduced set was evaluated only in cross-validation.
+Adding measured and historical features reduced validation MAE by 57.8\% relative to cycle number alone (Figure~\ref{fig:features}). All five folds selected cycle count, resistance, charge time, the three prior medians and charge-time deviation. Their MAE was 0.015 points lower than that of the full model. The reduced set was evaluated only in cross-validation.
 
-\begin{figure}[ht]
+\begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.97\columnwidth]{feature_sets.pdf}
+  \includegraphics[width=0.84\columnwidth]{feature_sets.pdf}
   \caption{Mean per-cell MAE on the five validation folds with XGBoost hyperparameters held fixed.}
   \Description{MAE was 2.668 with cycle number, 1.126 with all predictors and 1.111 with seven selected predictors.}
   \label{fig:features}
@@ -155,45 +189,116 @@ Adding measured and historical features reduced validation MAE by 57.8\% relativ
 \subsection{Feature contributions}
 Cycle number had the largest mean absolute contribution to XGBoost predictions (1.816 points). The difference between current charge time and its recent median ranked second (0.973), followed by median charge time (0.609) and median resistance (0.489). Minimum temperature ranked highest among the temperature features (Figure~\ref{fig:shap}).
 
-\begin{figure}[ht]
+\begin{figure}[!htbp]
   \centering
-  \includegraphics[width=\columnwidth]{attribution.pdf}
+  \includegraphics[width=0.92\columnwidth]{attribution.pdf}
   \caption{Mean absolute TreeSHAP contributions on 2,500 test cycles. Change denotes the current value minus its prior median.}
   \Description{Cycle number, charge-time features and median resistance account for the largest individual contributions.}
   \label{fig:shap}
 \end{figure}
 
+\subsection{Transfer across charging protocols}
+Full-model validation MAE rose from 1.126 to 1.400 when we grouped by protocol (Table~\ref{tab:transfer}). Holdout MAE rose by only 0.066 points. All observed charge times and prior medians on both holdouts fell within their respective training ranges. On unseen protocols, random forest scored 1.325, the decision tree 1.556 and ridge regression 2.150.
+
+\begin{table}[!htbp]
+  \caption{Mean per-cell MAE in SOH points. Each split uses its own full-model settings for all XGBoost refits.}
+  \label{tab:transfer}
+  \centering
+  \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+    \toprule
+    & \multicolumn{2}{c}{By cell} & \multicolumn{2}{c}{By protocol} \\
+    \cmidrule(lr){2-3}\cmidrule(l){4-5}
+    Inputs & CV & Test & CV & Test \\
+    \midrule
+    Training median & 3.518 & 3.448 & 3.489 & 3.559 \\
+    Protocol only & 3.712 & 3.717 & 3.708 & 3.474 \\
+    Cycle only & 2.668 & 2.629 & 2.624 & 2.812 \\
+    Cycle and protocol & 2.006 & 2.078 & 2.521 & 2.176 \\
+    No charge time & 1.580 & 1.433 & 1.615 & 1.642 \\
+    Restore change only & 1.324 & 1.128 & 1.398 & 1.324 \\
+    Full cycle & 1.126 & 1.131 & 1.400 & 1.197 \\
+    Charge completion & 1.109 & 1.120 & 1.441 & 1.194 \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+On unseen protocols, the protocol triple alone gave a single estimate per policy and averaged 3.474 points of error. Adding the triple to cycle count reduced error from 2.812 to 2.176. The full model used no explicit policy inputs and reduced error further to 1.197. Removing charge time, its prior median and its deviation raised MAE to 1.642. Restoring the deviation brought MAE down to 1.324.
+
+\subsection{Holding the evaluation cells fixed}
+On the original test set, the full model averaged 0.776 points of error on the 13 cells with a protocol seen during training and 1.515 on the other 12. These groups also differed in which cells they contained.
+
+To hold the evaluated cells fixed, we compared two five-fold partitions of the original 99 development cells with untuned XGBoost (100 trees, library defaults). Grouping by protocol raised MAE from 1.212 to 1.559. In protocol validation, 1,268 of 79,813 observed charge times fell outside the fitting range, all in one fold. Cycle-weighted MAE was 2.210 points outside and 1.757 inside. The two groups differ in cell and cycle composition.
+
+We then refitted the same untuned model for each shared test protocol, removing either all training cells on that protocol or an equal number of other cells from the same batches. Among the 13 affected test cells, removing protocol peers raised mean MAE from 0.795 to 1.600 (Figure~\ref{fig:peers}). The median paired increase was only 0.120. Two cells, \texttt{b1c1} and \texttt{b3c45}, accounted for most of the difference.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.88\columnwidth]{peers.pdf}
+  \caption{Effect of removing training cells that share the test cell's charging settings. Each row compares equal training cell counts.}
+  \Description{Error rose from 0.74 to 7.79 on b1c1 and from 0.47 to 3.27 on b3c45. Other changes were small.}
+  \label{fig:peers}
+\end{figure}
+
+\subsection{Error by health and recorded life}
+On the original holdout, full-model MAE rose from 0.75 points in the first fifth of recorded life to 1.47 in the last fifth (Table~\ref{tab:bins}). Above 95\% SOH, the cell-weighted error was 0.82 points and the cycle-weighted error was 0.81. At or below 80\%, only nine cells contributed 260 cycles. The interval for cell-weighted MAE extended from 0.86 to 3.82 points. Accuracy near end of life is poorly characterized by this test set.
+
+\begin{table*}[!t]
+  \caption{Original holdout by SOH and recorded life. MAE in SOH points with 95\% cell-bootstrap intervals. SD measures the spread of observed cycle labels. Bins include their upper endpoint. The constant is the training median (95.40\%).}
+  \label{tab:bins}
+  \centering
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+    \toprule
+    Range & Cells & Cycles & SD & Full XGBoost & Cycle only & Constant \\
+    \binrows
+    \bottomrule
+  \end{tabular*}
+\end{table*}
+
+\subsection{Choice of capacity reference}
+Initial capacity averaged 1.073\,Ah (SD 0.010, range 1.045--1.097). Each model had lower MAE relative to the cell's own starting capacity (Table~\ref{tab:reference}). The nominal target retains starting offsets between cells. Calibration removes that variation but requires five early discharge measurements and changes the meaning of 80\% SOH.
+
+\begin{table}[!htbp]
+  \caption{Cell MAE by capacity reference. Both fits use 79,261 training and 20,492 test cycles after cycle 6.}
+  \label{tab:reference}
+  \centering
+  \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrr@{}}
+    \toprule
+    Model & Nominal & Initial \\
+    \midrule
+    XGBoost & 1.132 & 0.870 \\
+    Random forest & 1.165 & 0.858 \\
+    Decision tree & 1.380 & 1.136 \\
+    Ridge regression & 2.080 & 2.021 \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
 \section{Discussion}
-\subsection{What cycle summaries capture}
-Cycle count ranked first in the attribution analysis, yet cycle count alone yielded more than twice the validation error of the full model. The high ranking of charge-time features suggests that the model uses them to distinguish cells at similar cycle counts. Current readings, prior medians, and their differences are mathematically related. Removing each sensor group and refitting the model would test how much predictive information the remaining inputs retain.
+\subsection{Estimation at charge completion}
+Withholding current-cycle temperatures changed test MAE by less than 0.011 points on either split. Protocol-grouped validation favored the full model by 0.041 points. These small differences support earlier estimation but do not establish equivalence.
 
-\subsection{Why the unit of evaluation matters}
-Weighting every test cycle equally gave XGBoost an MAE of 0.951 points. Weighting every cell equally raised it to 1.131. The shortest test record, \texttt{b2c1}, supplied just 0.82\% of test cycles but carried 4\% of the cell-level score. A cycle-weighted average therefore gives little weight to the cell with the largest error.
+\subsection{What charge time captures}
+Absolute charge time and its rolling median can distinguish charging settings. Their difference measures a shift within the same cell. It may reflect capacity loss, although the experiment cannot establish a cause. The deviation alone recovered most of the holdout gain from charge time on the original split, but its validation error remained higher than that of the full model.
 
-Error also varied with measured SOH. Across the 260 test cycles at or below 80\% SOH, mean absolute error was 1.67 points. Across the 11,065 cycles above 95\%, it was 0.81. Only nine cells contributed to the lower range, so these figures reflect both battery health and which cells remained under observation.
+\subsection{Limits of transfer}
+The two holdouts share only two test cells. The matched comparisons show that access to protocol peers can matter, especially for a few cells. Tree predictions remain constant beyond their outermost splits along a feature, so results within the observed charge-time range offer limited evidence about extrapolation.
 
-\subsection{Limitations and future work}
-The five repeated splits covered 66 distinct evaluation cells, with overlap between splits. Their spread describes sensitivity to the chosen cells and seeds. The original comparison also gave XGBoost a larger search budget than random forest. The small gap between the ensembles warrants a comparison under equal tuning budgets.
-
-All cells shared a chemistry, chamber temperature, and discharge protocol. Generalization to other operating conditions remains open. The use of full-cycle temperature summaries limits estimates to completed cycles. An earlier estimate would require features measured before discharge ends.
+All cells shared a chemistry, chamber temperature and discharge protocol. Earlier estimates require charge logs and comparable resistance measurements. Performance under partial charging and variable loads remains untested. The repeated splits overlap. XGBoost had a larger search budget than random forest.
 
 \section{Conclusion}
-For unseen cells under the study protocols, resistance, temperature, charge time, and recent history reduced estimation error substantially beyond cycle count alone. XGBoost achieved the lowest average error, though its lead over random forest varied by split. Both ensembles overestimated the remaining capacity of the fastest-degrading test cell.
+Charge duration, resistance and prior summaries supported SOH estimation before discharge. The advantage over cycle count persisted on the 14 held-out protocols, although individual cells benefited substantially from having training examples on the same protocol. More cells near the failure threshold are needed to assess late-life accuracy.
 
-\balance
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{references}
 
 \appendix
 \section{Reproducibility}
 \label{app:settings}
-The preparation script reads three MATLAB batches from a \href{https://huggingface.co/datasets/bsebench-org/severson-2019-raw/tree/2798242b46a3100ac93f7e63b08c65a3d90d5848}{pinned mirror}. Use Python 3.12 with the packages listed in \texttt{requirements-modeling.txt}. Run \texttt{prepare\_dataset.py} and execute \texttt{battery\_soh\_experiment.ipynb}. The notebook checks the CSV checksum. Run \texttt{run\_seed\_stability.py} for seeds 101, 202, 303, 404, and 505.
+The \href{https://github.com/iKhalidf/battery-intelligence}{project} uses Python 3.12 and a \href{https://huggingface.co/datasets/bsebench-org/severson-2019-raw/tree/2798242b46a3100ac93f7e63b08c65a3d90d5848}{pinned dataset}. Run the notebook, \texttt{run\_seed\_stability.py} and \texttt{run\_audit.py}. The latter saves folds, searches and predictions in \texttt{results/audit}.
 
 \subsection{Search ranges}
-XGBoost used 150--850 trees in steps of 100, depth 2--6, learning rate 0.015--0.20, minimum child weight 1--48, row and column sampling fractions 0.65--1.00, and an $L_2$ penalty of 0.1--30. The search sampled learning rate, minimum child weight, and penalty on logarithmic scales. The selected model used 450 trees, depth 5, learning rate 0.0238, minimum child weight 8.49, row fraction 0.768, column fraction 0.748, and penalty 2.53.
+XGBoost used 150--850 trees in steps of 100, depth 2--6, learning rate 0.015--0.20, minimum child weight 1--48, row and column sampling fractions 0.65--1.00, and an $L_2$ penalty of 0.1--30. We sampled learning rate, minimum child weight and penalty on logarithmic scales. Cell grouping selected 450 trees of depth 5. Protocol grouping selected 150 trees of depth 3.
 
 Ridge penalties were powers of ten from 0.01 to 1,000. The decision tree used depths 3, 6, 10, 15, or unlimited, with minimum leaf sizes of 5, 30, or 100. Random forest used 120 trees, depths 8, 16, or unlimited, and minimum leaf sizes of 5 or 20. Each tree sampled 65\% of rows and considered 70\% of features at each split.
 
-\section{Selected Features}
-All folds retained cycle number, resistance, and charge time. They also retained the prior medians of resistance, charge time, and mean temperature, plus charge time's deviation from its prior median.
 \end{document}
