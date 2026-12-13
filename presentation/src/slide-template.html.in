@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f8fc">
+<title>Battery Intelligence</title>
+</head>
+<body>
+<noscript><p style="position:fixed;inset:0;z-index:100;background:white;color:#102f46;padding:10vw;font-size:24px">Open this HTML file in Chrome or Edge with JavaScript enabled to play the slides.</p></noscript>
+<main id="stage" aria-label="Battery Intelligence">
+  <section id="cover" aria-label="Battery Intelligence">
+    <div class="light"></div>
+    <div class="product hero" role="img" aria-label="Illustrative lithium-ion cell with a cutaway exposing wound electrode layers">
+      <div class="object"></div>
+    </div>
+    <div class="headline">
+      <h1><span class="mask"><span>Battery</span></span><span class="mask"><span>Intelligence</span></span></h1>
+      <p>Lithium-ion State of Health Estimation</p>
+    </div>
+  </section>
+  <section id="health" aria-label="Same cycle count, different health" hidden>
+    <div class="light"></div>
+    <div class="age"><h2><b id="cycle"></b> cycles</h2>
+      <p class="health-question">Can both cells still hold the same amount of charge?</p>
+      <div class="health-answer">
+        <div class="range">Different states of health</div>
+        <p>Each bar shows how much of the cell’s rated capacity remains at full charge.</p>
+      </div>
+    </div>
+    <div class="twins"></div>
+    <div class="legend">Lowest and highest SOH among <span id="observed"></span> cells · Illustrative gauges</div>
+  </section>
+  <section id="dataset" aria-label="Inside the dataset" hidden>
+    <div class="light"></div>
+    <div class="population" role="img" aria-label="Three-dimensional array of the 124 study cells"></div>
+    <div class="counts">
+      <h2 class="stat"><b id="cells"></b> cells</h2>
+      <p class="stat"><strong id="cycles"></strong> cycles</p>
+      <p class="stat"><strong id="protocols"></strong> charging protocols</p>
+    </div>
+    <div class="source">Stanford–MIT–Toyota Research Institute</div>
+  </section>
+  <div id="number" aria-live="polite"></div>
+  <nav aria-label="Presentation controls">
+    <button id="prev" title="Back (←)" aria-label="Back">‹</button>
+    <button id="next" title="Next (→ or Space)" aria-label="Next">›</button>
+    <button id="replay" title="Replay (R)" aria-label="Replay">↻</button>
+    <button id="grid" title="Overview (O)" aria-label="Overview">⊞</button>
+    <button id="notes" title="Notes (N)" aria-label="Notes">N</button>
+    <button id="full" title="Fullscreen (F)" aria-label="Fullscreen">⛶</button>
+  </nav>
+  <aside hidden aria-label="Presenter notes"></aside>
+  <div id="overview" hidden aria-label="Slide overview"></div>
+</main>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

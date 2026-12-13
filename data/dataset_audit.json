@@ -1,0 +1,104 @@
+{
+  "sources": [
+    {
+      "batch": "2017-05-12",
+      "url": "https://huggingface.co/datasets/bsebench-org/severson-2019-raw/resolve/2798242b46a3100ac93f7e63b08c65a3d90d5848/2017-05-12_batchdata_updated_struct_errorcorrect.mat",
+      "file_bytes": 3025320241,
+      "raw_cell_records": 46,
+      "range_bytes_requested": 3407872
+    },
+    {
+      "batch": "2017-06-30",
+      "url": "https://huggingface.co/datasets/bsebench-org/severson-2019-raw/resolve/2798242b46a3100ac93f7e63b08c65a3d90d5848/2017-06-30_batchdata_updated_struct_errorcorrect.mat",
+      "file_bytes": 2007331155,
+      "raw_cell_records": 48,
+      "range_bytes_requested": 2621440
+    },
+    {
+      "batch": "2018-04-12",
+      "url": "https://huggingface.co/datasets/bsebench-org/severson-2019-raw/resolve/2798242b46a3100ac93f7e63b08c65a3d90d5848/2018-04-12_batchdata_updated_struct_errorcorrect.mat",
+      "file_bytes": 3236690412,
+      "raw_cell_records": 46,
+      "range_bytes_requested": 4194304
+    }
+  ],
+  "total_range_bytes_requested": 10223616,
+  "csv_sha256": "c9cd75351e32eabd6595f9c04cecc7329077610cd3e03442f3da6688a79964f2",
+  "authors_excluded_cell_ids": [
+    "b1c10",
+    "b1c12",
+    "b1c13",
+    "b1c22",
+    "b1c8",
+    "b3c2",
+    "b3c23",
+    "b3c32",
+    "b3c37",
+    "b3c42",
+    "b3c43"
+  ],
+  "continuation_cell_ids": {
+    "b1c0": "b2c7",
+    "b1c1": "b2c8",
+    "b1c2": "b2c9",
+    "b1c3": "b2c15",
+    "b1c4": "b2c16"
+  },
+  "excluded_summary_rows": {
+    "nonpositive_or_missing_capacity": 41,
+    "soh_above_limit": 4
+  },
+  "nominal_capacity_ah": 1.1,
+  "max_soh_percent": 120,
+  "max_charge_time_min": 60,
+  "history_cycles": 10,
+  "min_history_measurements": 3,
+  "split_seed": 42,
+  "rows": 100456,
+  "cells": 124,
+  "splits": {
+    "test": {
+      "rows": 20634,
+      "cells": 25
+    },
+    "train": {
+      "rows": 79822,
+      "cells": 99
+    }
+  },
+  "feature_columns": [
+    "cycle_number",
+    "resistance_ohm",
+    "temperature_mean_c",
+    "temperature_min_c",
+    "temperature_max_c",
+    "temperature_range_c",
+    "charge_time_min",
+    "resistance_prior10_median_ohm",
+    "resistance_vs_prior10_ohm",
+    "temperature_prior10_median_c",
+    "temperature_vs_prior10_c",
+    "charge_time_prior10_median_min",
+    "charge_time_vs_prior10_min"
+  ],
+  "missing_feature_values": {
+    "cycle_number": 0,
+    "resistance_ohm": 21,
+    "temperature_mean_c": 0,
+    "temperature_min_c": 0,
+    "temperature_max_c": 0,
+    "temperature_range_c": 0,
+    "charge_time_min": 12,
+    "resistance_prior10_median_ohm": 372,
+    "resistance_vs_prior10_ohm": 393,
+    "temperature_prior10_median_c": 372,
+    "temperature_vs_prior10_c": 372,
+    "charge_time_prior10_median_min": 372,
+    "charge_time_vs_prior10_min": 384
+  },
+  "target_column": "soh_percent",
+  "soh_percent_range": [
+    75.00358636363636,
+    99.84849090909091
+  ]
+}

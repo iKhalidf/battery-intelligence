@@ -1,0 +1,199 @@
+\documentclass[sigconf,nonacm]{acmart}
+\usepackage{balance}
+\setlength{\emergencystretch}{1.5em}
+\settopmatter{printacmref=false,printfolios=true}
+\setcopyright{none}
+\hypersetup{hidelinks}
+\graphicspath{{figures/}}
+\title[State of Health Estimation Across Unseen Cells]{Lithium-Ion Battery State of Health Estimation\\Using Electrochemical Features}
+% Insert author names and affiliations here before submission.
+\author{}
+\renewcommand{\shortauthors}{}
+\begin{document}
+\begin{abstract}
+We estimated the state of health (SOH) of unseen lithium-ion cells using cycle count, resistance, temperature, and charge time.
+We compared four regressors on 100,456 cycles from 124 fast-charged cells.
+In grouped cross-validation, adding sensor measurements and their recent history reduced XGBoost's mean absolute error from 2.668 to 1.126 SOH percentage points.
+On 25 held-out cells, Bayesian-tuned XGBoost averaged 1.131 points of error per cell, compared with 1.168 for random forest.
+Their ranking varied across five additional battery splits.
+The largest error occurred on a cell that lost 22 SOH points in 170 cycles.
+\end{abstract}
+\keywords{battery health, gradient boosting, feature selection}
+\maketitle
+\pagestyle{plain}
+
+\section{Introduction}
+At cycle 400, measured SOH ranged from 85.6\% to 98.2\% among the 121 cells still under observation.
+A model given only cycle number must assign the same estimate to every one of those cells.
+Resistance, temperature, and charging time may help distinguish cells that age at different rates.
+
+We estimate the fraction of nominal capacity a cell delivers at the end of each observed cycle. The model can use measurements from that cycle and earlier cycles of the same cell. Discharge capacity supplies the reference label. We exclude both charge and discharge capacity from the predictors.
+
+The evaluation asks how much the measurements reduce error beyond cycle count, whether a smaller feature set preserves that gain, and how consistently the best model transfers to unseen cells.
+We give every test cell equal weight because the longest record contains over thirteen times as many cycles as the shortest.
+
+\section{Related Work}
+Severson et al.~\cite{severson2019} used early discharge curves to predict how many cycles a cell would complete before reaching 80\% of nominal capacity. We use their measurements to estimate current SOH throughout each cell's recorded life.
+
+Dai et al.~\cite{dai2024} estimated SOH with ridge regression on a subset of 25 long-lived Stanford--MIT cells. Their predictors included the time to peak temperature and features derived from voltage curves. Xiao et al.~\cite{xiao2024} used Bayesian optimization and TreeSHAP to study XGBoost on 15 cells, holding out one cell at a time. Both studies used information from within-cycle traces. Our inputs come from the per-cycle summaries alone.
+
+Wang et al.~\cite{wang2026} found that feature relevance depended on whether measurements came from charging or discharging. Our summaries combine temperature readings across a cycle, which limits that distinction. To test the value of the available measurements, we compare three feature sets with the same XGBoost settings.
+
+Sardar et al.~\cite{sardar2026} showed that model rankings changed when they held out complete batteries instead of random observations. We therefore group all model selection and evaluation by physical cell.
+
+\section{Methodology}
+\subsection{Dataset and target}
+The Stanford--MIT--Toyota Research Institute dataset contains commercial A123 lithium iron phosphate/graphite cells rated at 1.1\,Ah. The cells underwent 72 fast-charging protocols in a chamber at 30\,$^{\circ}$C, with a common 4C discharge protocol~\cite{severson2019}.
+
+Following the \href{https://github.com/rdbraatz/data-driven-prediction-of-battery-cycle-life-before-capacity-degradation}{authors' loading procedure}, we excluded five incomplete and six noisy cell records. We joined five cells that continued into the second batch, preserving their cycle order. The resulting 124 cells contributed 100,501 cycle summaries.
+
+For cell $i$ at cycle $t$, we divided the measured discharge capacity $Q_{i,t}$ by nominal capacity to obtain
+\begin{equation}
+  y_{i,t}=100\,\frac{Q_{i,t}}{1.1\,\mathrm{Ah}}.
+  \label{eq:soh}
+\end{equation}
+We removed 41 zero-capacity records and four readings above 120\% of nominal capacity (1.49--2.88\,Ah). The remaining 100,456 observations spanned 75.0--99.8\% SOH (Figure~\ref{fig:life}).
+
+\begin{figure}[tb]
+  \centering
+  \includegraphics[width=\columnwidth]{degradation.pdf}
+  \caption{Measured SOH for all 124 cells. Each curve ends at the last retained cycle for that cell.}
+  \Description{The 99 training and 25 test cells vary widely in the onset of rapid capacity loss.}
+  \label{fig:life}
+\end{figure}
+
+\subsection{Feature construction}
+The seven current-cycle inputs were cycle number, internal resistance, charge time, and the minimum, mean, maximum, and range of temperature.
+For resistance, charge time, and mean temperature, we added the median over the preceding ten logged cycles and the difference between the current reading and that median.
+We required at least three valid prior readings for each median. This yields 13 predictors.
+
+We marked nonpositive resistance, charge times outside $(0,60]$ minutes, and inconsistent temperature summaries as missing. We constructed histories in cycle order before filtering labels.
+Of the retained cycles, 405 (0.40\%) lacked at least one predictor, mainly because the first cycles had too little history. XGBoost learned how to route missing values during training~\cite{chen2016}. For the other models, we fitted median imputation on each training fold and standardized the inputs to ridge regression.
+
+\subsection{Model selection}
+We sampled test cells within each batch using seed 42. The training set contained 99 cells and 79,822 cycles. The test set contained 25 cells and 20,634 cycles. We assigned the training cells to five folds stratified by batch. Cell identity and batch served only to organize the splits.
+
+Ridge regression estimates a linear relationship with an $L_2$ penalty. A decision tree partitions the predictor space into regions with a common estimate. Random forest averages randomized trees~\cite{breiman2001}. XGBoost fits successive trees to reduce a regularized prediction loss~\cite{chen2016}.
+
+We tested six ridge, 15 decision tree, and six random forest configurations. For XGBoost, we ran 40 trials with Optuna's tree-structured Parzen estimator~\cite{akiba2019}. The first ten trials initialized the search. Appendix~\ref{app:settings} lists the search ranges.
+
+\subsection{Evaluation}
+For $B$ cells, each with $n_i$ retained cycles, we averaged the mean absolute error (MAE) of each cell,
+\begin{equation}
+  \mathrm{MAE}_{\mathrm{cell}} =
+  \frac{1}{B}\sum_{i=1}^{B}\frac{1}{n_i}
+  \sum_{t=1}^{n_i}\left|y_{i,t}-\hat{y}_{i,t}\right|.
+  \label{eq:mae}
+\end{equation}
+Here $t$ indexes retained observations. We chose the configuration with the lowest out-of-fold score for each model, refitted it on all 99 training cells, and evaluated it on the 25 test cells. We also computed mean squared error (MSE) and the coefficient of determination ($R^2$) across all test cycles.
+
+To assess sensitivity to the split, we drew five additional splits from the 99 training cells. Each run used 79 cells for training and 20 for evaluation. We retuned each model in three inner folds, using 20 trials for XGBoost and the same baseline grids. Each seed controlled the split, search, and stochastic estimators.
+
+\subsection{Feature selection and attribution}
+We compared cycle number alone, all 13 predictors, and seven predictors selected by mutual information with SOH. In each fold, we fitted median imputation and ranked features using only the fitting cells. XGBoost then used the selected columns with their original missing values. All three comparisons used the settings chosen for the full feature set.
+
+For the final 13-feature model, we calculated TreeSHAP contributions~\cite{lundberg2020} for 100 randomly sampled cycles per test cell. We averaged absolute contributions within each cell, then across the 25 cells.
+
+\section{Results}
+\subsection{Performance on unseen cells}
+XGBoost had the lowest MAE and MSE and the highest $R^2$ on the fixed holdout (Table~\ref{tab:holdout}). It had lower MAE than random forest on 17 of 25 cells.
+The mean advantage was 0.037 SOH points. A paired bootstrap that resampled the 25 cells together for both models 5,000 times gave a 95\% percentile interval of $[-0.063,\,0.122]$ points for random forest MAE minus XGBoost MAE.
+
+\begin{table}[ht]
+  \caption{Performance on 25 unseen cells. MAE weights cells equally. MSE and $R^2$ pool cycles.}
+  \label{tab:holdout}
+  \centering
+  \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
+    \toprule
+    Model & MAE (points) & MSE (points$^2$) & $R^2$ \\
+    \midrule
+    XGBoost & 1.131 & 1.920 & 0.911 \\
+    Random forest & 1.168 & 2.067 & 0.904 \\
+    Decision tree & 1.366 & 3.177 & 0.853 \\
+    Ridge regression & 2.068 & 7.712 & 0.642 \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+\subsection{Sensitivity to the battery split}
+Across the five additional splits, XGBoost averaged $1.100\pm0.105$ points of MAE and random forest averaged $1.134\pm0.148$ (mean $\pm$ sample standard deviation). The decision tree averaged $1.412\pm0.316$ and ridge regression $2.081\pm0.246$.
+Random forest led on three splits. Two of those margins fell below 0.01 points (Figure~\ref{fig:seeds}).
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.96\columnwidth]{seeds.pdf}
+  \caption{Errors on the same 20 held-out cells within each split. Lower values indicate better estimates.}
+  \Description{Random forest led at seeds 101, 202 and 404. XGBoost led at seeds 303 and 505.}
+  \label{fig:seeds}
+\end{figure}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{case_studies.pdf}
+  \caption{Measured and estimated SOH for the cells with median and largest XGBoost MAE among the 25 test cells. The horizontal axes reflect the different record lengths.}
+  \Description{The model tracks the decline of b3c22. On b2c1, estimated SOH increasingly exceeds measured SOH as the cell loses capacity.}
+  \label{fig:cases}
+\end{figure*}
+
+\subsection{Error on rapid degradation}
+XGBoost's per-cell MAE ranged from 0.277 to 5.860 points, with a median of 0.892. Fifteen cells had MAE below one point.
+Figure~\ref{fig:cases} compares the median case with the largest error.
+
+Cell \texttt{b2c1} reached 75.14\% SOH by cycle 170, when XGBoost estimated 86.66\%. The model underestimated SOH by 0.42 points on average over the first 50 cycles, then overestimated it by 10.51 points over cycles 101--150. All four models recorded their largest cell-level MAE on this cell.
+
+\subsection{Feature-set comparison}
+Adding measured and historical features reduced validation MAE by 57.8\% relative to cycle number alone (Figure~\ref{fig:features}). All five folds selected the same seven predictors. Their MAE was 0.015 points lower than that of the full model. The reduced set was evaluated only in cross-validation.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.97\columnwidth]{feature_sets.pdf}
+  \caption{Mean per-cell MAE on the five validation folds with XGBoost hyperparameters held fixed.}
+  \Description{MAE was 2.668 with cycle number, 1.126 with all predictors and 1.111 with seven selected predictors.}
+  \label{fig:features}
+\end{figure}
+
+\subsection{Feature contributions}
+Cycle number had the largest mean absolute contribution to XGBoost predictions (1.816 points). The difference between current charge time and its recent median ranked second (0.973), followed by median charge time (0.609) and median resistance (0.489). Minimum temperature ranked highest among the temperature features (Figure~\ref{fig:shap}).
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\columnwidth]{attribution.pdf}
+  \caption{Mean absolute TreeSHAP contributions on 2,500 test cycles. Change denotes the current value minus its prior median.}
+  \Description{Cycle number, charge-time features and median resistance account for the largest individual contributions.}
+  \label{fig:shap}
+\end{figure}
+
+\section{Discussion}
+\subsection{What cycle summaries capture}
+Cycle count ranked first in the attribution analysis, yet cycle count alone yielded more than twice the validation error of the full model. The high ranking of charge-time features suggests that the model uses them to distinguish cells at similar cycle counts. Current readings, prior medians, and their differences are mathematically related. Removing each sensor group and refitting the model would test how much predictive information the remaining inputs retain.
+
+\subsection{Why the unit of evaluation matters}
+Weighting every test cycle equally gave XGBoost an MAE of 0.951 points. Weighting every cell equally raised it to 1.131. The shortest test record, \texttt{b2c1}, supplied just 0.82\% of test cycles but carried 4\% of the cell-level score. A cycle-weighted average therefore gives little weight to the cell with the largest error.
+
+Error also varied with measured SOH. Across the 260 test cycles at or below 80\% SOH, mean absolute error was 1.67 points. Across the 11,065 cycles above 95\%, it was 0.81. Only nine cells contributed to the lower range, so these figures reflect both battery health and which cells remained under observation.
+
+\subsection{Limitations and future work}
+The five repeated splits covered 66 distinct evaluation cells, with overlap between splits. Their spread describes sensitivity to the chosen cells and seeds. The original comparison also gave XGBoost a larger search budget than random forest. The small gap between the ensembles warrants a comparison under equal tuning budgets.
+
+All cells shared a chemistry, chamber temperature, and discharge protocol. Generalization to other operating conditions remains open. The use of full-cycle temperature summaries limits estimates to completed cycles. An earlier estimate would require features measured before discharge ends.
+
+\section{Conclusion}
+For unseen cells under the study protocols, resistance, temperature, charge time, and recent history reduced estimation error substantially beyond cycle count alone. XGBoost achieved the lowest average error, though its lead over random forest varied by split. Both ensembles overestimated the remaining capacity of the fastest-degrading test cell.
+
+\balance
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\appendix
+\section{Reproducibility}
+\label{app:settings}
+The preparation script reads three MATLAB batches from a \href{https://huggingface.co/datasets/bsebench-org/severson-2019-raw/tree/2798242b46a3100ac93f7e63b08c65a3d90d5848}{pinned mirror}. Use Python 3.12 with the packages listed in \texttt{requirements-modeling.txt}. Run \texttt{prepare\_dataset.py} and execute \texttt{battery\_soh\_experiment.ipynb}. The notebook checks the CSV checksum. Run \texttt{run\_seed\_stability.py} for seeds 101, 202, 303, 404, and 505.
+
+\subsection{Search ranges}
+XGBoost used 150--850 trees in steps of 100, depth 2--6, learning rate 0.015--0.20, minimum child weight 1--48, row and column sampling fractions 0.65--1.00, and an $L_2$ penalty of 0.1--30. The search sampled learning rate, minimum child weight, and penalty on logarithmic scales. The selected model used 450 trees, depth 5, learning rate 0.0238, minimum child weight 8.49, row fraction 0.768, column fraction 0.748, and penalty 2.53.
+
+Ridge penalties were powers of ten from 0.01 to 1,000. The decision tree used depths 3, 6, 10, 15, or unlimited, with minimum leaf sizes of 5, 30, or 100. Random forest used 120 trees, depths 8, 16, or unlimited, and minimum leaf sizes of 5 or 20. Each tree sampled 65\% of rows and considered 70\% of features at each split.
+
+\section{Selected Features}
+All folds retained cycle number, resistance, and charge time. They also retained the prior medians of resistance, charge time, and mean temperature, plus charge time's deviation from its prior median.
+\end{document}

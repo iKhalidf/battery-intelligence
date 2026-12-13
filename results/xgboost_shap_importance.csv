@@ -1,0 +1,14 @@
+feature,mean_absolute_shap_pp
+cycle_number,1.8160067
+charge_time_vs_prior10_min,0.97336304
+charge_time_prior10_median_min,0.6090276
+resistance_prior10_median_ohm,0.4890213
+charge_time_min,0.40835923
+resistance_ohm,0.31005087
+temperature_min_c,0.22610542
+temperature_range_c,0.15887024
+temperature_mean_c,0.11899491
+resistance_vs_prior10_ohm,0.11238966
+temperature_vs_prior10_c,0.07302527
+temperature_prior10_median_c,0.071218126
+temperature_max_c,0.03751515

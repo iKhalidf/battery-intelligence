@@ -1,0 +1,13 @@
+* text=auto eol=lf
+*.png binary
+*.pdf binary
+*.woff2 binary
+*.webp binary
+*.ubj binary
+*.csv text eol=lf
+*.ipynb text eol=lf
+# Cached split runs use a byte-level digest of the original configuration.
+results/run_details.json -text whitespace=cr-at-eol
+results/** linguist-generated
+presentation/index.html -text -whitespace linguist-generated
+presentation/src/manifest.json linguist-generated

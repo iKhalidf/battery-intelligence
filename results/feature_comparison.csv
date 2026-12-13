@@ -1,0 +1,4 @@
+feature_set,features,cv_battery_mae_pp
+Cycle number only,1,2.6679057247287337
+All predictors,13,1.1256817667116994
+Fold-selected predictors,7,1.1106434236529792

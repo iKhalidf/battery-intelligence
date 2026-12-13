@@ -1,0 +1,258 @@
+{
+  "data_sha256": "c9cd75351e32eabd6595f9c04cecc7329077610cd3e03442f3da6688a79964f2",
+  "seed": 42,
+  "threads_per_model": 4,
+  "validation_cells_by_fold": {
+    "fold_1": [
+      "b1c24",
+      "b1c27",
+      "b1c3",
+      "b1c33",
+      "b1c34",
+      "b1c36",
+      "b1c42",
+      "b2c12",
+      "b2c17",
+      "b2c26",
+      "b2c3",
+      "b2c33",
+      "b2c36",
+      "b2c37",
+      "b3c10",
+      "b3c17",
+      "b3c34",
+      "b3c36",
+      "b3c40",
+      "b3c7"
+    ],
+    "fold_2": [
+      "b1c16",
+      "b1c2",
+      "b1c23",
+      "b1c30",
+      "b1c31",
+      "b1c45",
+      "b1c5",
+      "b2c0",
+      "b2c11",
+      "b2c2",
+      "b2c25",
+      "b2c27",
+      "b2c32",
+      "b2c4",
+      "b3c15",
+      "b3c19",
+      "b3c21",
+      "b3c29",
+      "b3c31",
+      "b3c39"
+    ],
+    "fold_3": [
+      "b1c11",
+      "b1c15",
+      "b1c20",
+      "b1c29",
+      "b1c40",
+      "b1c43",
+      "b1c6",
+      "b2c19",
+      "b2c30",
+      "b2c38",
+      "b2c40",
+      "b2c46",
+      "b2c47",
+      "b3c13",
+      "b3c16",
+      "b3c18",
+      "b3c4",
+      "b3c44",
+      "b3c6",
+      "b3c9"
+    ],
+    "fold_4": [
+      "b1c14",
+      "b1c21",
+      "b1c32",
+      "b1c38",
+      "b1c4",
+      "b1c41",
+      "b2c14",
+      "b2c18",
+      "b2c20",
+      "b2c28",
+      "b2c29",
+      "b2c31",
+      "b2c39",
+      "b3c11",
+      "b3c24",
+      "b3c25",
+      "b3c27",
+      "b3c28",
+      "b3c30",
+      "b3c33"
+    ],
+    "fold_5": [
+      "b1c0",
+      "b1c35",
+      "b1c37",
+      "b1c39",
+      "b1c44",
+      "b1c7",
+      "b2c21",
+      "b2c24",
+      "b2c34",
+      "b2c42",
+      "b2c43",
+      "b2c45",
+      "b2c6",
+      "b3c0",
+      "b3c12",
+      "b3c14",
+      "b3c26",
+      "b3c3",
+      "b3c38"
+    ]
+  },
+  "test_cells": [
+    "b1c1",
+    "b1c17",
+    "b1c18",
+    "b1c19",
+    "b1c25",
+    "b1c26",
+    "b1c28",
+    "b1c9",
+    "b2c1",
+    "b2c10",
+    "b2c13",
+    "b2c22",
+    "b2c23",
+    "b2c35",
+    "b2c41",
+    "b2c44",
+    "b2c5",
+    "b3c1",
+    "b3c20",
+    "b3c22",
+    "b3c35",
+    "b3c41",
+    "b3c45",
+    "b3c5",
+    "b3c8"
+  ],
+  "features": [
+    "cycle_number",
+    "resistance_ohm",
+    "temperature_mean_c",
+    "temperature_min_c",
+    "temperature_max_c",
+    "temperature_range_c",
+    "charge_time_min",
+    "resistance_prior10_median_ohm",
+    "resistance_vs_prior10_ohm",
+    "temperature_prior10_median_c",
+    "temperature_vs_prior10_c",
+    "charge_time_prior10_median_min",
+    "charge_time_vs_prior10_min"
+  ],
+  "fold_selected_features": {
+    "fold_1": [
+      "resistance_prior10_median_ohm",
+      "cycle_number",
+      "temperature_prior10_median_c",
+      "charge_time_prior10_median_min",
+      "charge_time_min",
+      "resistance_ohm",
+      "charge_time_vs_prior10_min"
+    ],
+    "fold_2": [
+      "resistance_prior10_median_ohm",
+      "cycle_number",
+      "temperature_prior10_median_c",
+      "charge_time_prior10_median_min",
+      "charge_time_min",
+      "resistance_ohm",
+      "charge_time_vs_prior10_min"
+    ],
+    "fold_3": [
+      "resistance_prior10_median_ohm",
+      "cycle_number",
+      "temperature_prior10_median_c",
+      "charge_time_prior10_median_min",
+      "charge_time_min",
+      "resistance_ohm",
+      "charge_time_vs_prior10_min"
+    ],
+    "fold_4": [
+      "resistance_prior10_median_ohm",
+      "cycle_number",
+      "temperature_prior10_median_c",
+      "charge_time_prior10_median_min",
+      "charge_time_min",
+      "resistance_ohm",
+      "charge_time_vs_prior10_min"
+    ],
+    "fold_5": [
+      "resistance_prior10_median_ohm",
+      "cycle_number",
+      "temperature_prior10_median_c",
+      "charge_time_prior10_median_min",
+      "charge_time_min",
+      "resistance_ohm",
+      "charge_time_vs_prior10_min"
+    ]
+  },
+  "xgboost_trials": 40,
+  "selected_settings": {
+    "Ridge Regression": {
+      "parameters": {
+        "alpha": 1000
+      },
+      "cv_battery_mae_pp": 2.1315121108041883
+    },
+    "Decision Tree": {
+      "parameters": {
+        "max_depth": 10,
+        "min_samples_leaf": 100
+      },
+      "cv_battery_mae_pp": 1.31384804724239
+    },
+    "Random Forest": {
+      "parameters": {
+        "max_depth": 16,
+        "min_samples_leaf": 20
+      },
+      "cv_battery_mae_pp": 1.183879950144709
+    },
+    "Bayesian-tuned XGBoost": {
+      "parameters": {
+        "n_estimators": 450,
+        "max_depth": 5,
+        "learning_rate": 0.023762259080963882,
+        "min_child_weight": 8.493493151797518,
+        "subsample": 0.7675269385606294,
+        "colsample_bytree": 0.7480941440624559,
+        "reg_lambda": 2.5304814996475433
+      },
+      "cv_battery_mae_pp": 1.1256817667116994
+    }
+  },
+  "fixed_ridge_settings": {
+    "solver": "svd",
+    "dtype": "float64"
+  },
+  "fixed_random_forest_settings": {
+    "n_estimators": 120,
+    "max_features": 0.7,
+    "max_samples": 0.65
+  },
+  "versions": {
+    "numpy": "2.5.2",
+    "scipy": "1.18.1",
+    "pandas": "3.0.6",
+    "scikit-learn": "1.9.1",
+    "xgboost": "3.4.1",
+    "optuna": "5.1.0",
+    "matplotlib": "3.11.1"
+  }
+}

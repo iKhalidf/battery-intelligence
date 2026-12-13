@@ -1,0 +1,1206 @@
+{
+  "paper": "paper/main.pdf",
+  "paperSource": "paper/main.tex",
+  "cycleCsvSha256": "c9cd75351e32eabd6595f9c04cecc7329077610cd3e03442f3da6688a79964f2",
+  "units": {
+    "pp": "SOH percentage points",
+    "pp2": "squared SOH percentage points",
+    "R2": "dimensionless"
+  },
+  "range": {
+    "slides": [
+      2
+    ],
+    "context": "Measured endpoints across cells observed at cycle 400. Fill levels are illustrative.",
+    "sources": [
+      "paper §1",
+      "data/battery_soh_cycles.csv"
+    ],
+    "cycle": 400,
+    "cells": 121,
+    "minPercent": 85.6,
+    "maxPercent": 98.2,
+    "endpoints": [
+      {
+        "cell_id": "b2c4",
+        "soh_percent": 85.62850909
+      },
+      {
+        "cell_id": "b1c31",
+        "soh_percent": 98.15024545
+      }
+    ]
+  },
+  "dataset": {
+    "slides": [
+      3
+    ],
+    "context": "Retained cycle summaries. Protocol count from the paper citing Severson et al., not inferred from cycle rows.",
+    "sources": [
+      "paper §3.1",
+      "data/battery_soh_cycles.csv"
+    ],
+    "cells": 124,
+    "cycles": 100456,
+    "protocols": 72
+  },
+  "inputs": {
+    "slides": [
+      4,
+      5
+    ],
+    "context": "SOH (%) = discharge capacity / nominal capacity × 100. Direct capacities excluded. History uses prior observations only.",
+    "sources": [
+      "paper §3.1–3.2",
+      "data/dataset_audit.json",
+      "results/run_details.json"
+    ],
+    "nominalAh": 1.1,
+    "percentFactor": 100,
+    "currentFeatures": 7,
+    "historicalFeatures": 6,
+    "totalPredictors": 13,
+    "priorCycles": 10,
+    "minValidObservations": 3,
+    "features": [
+      "cycle_number",
+      "resistance_ohm",
+      "temperature_mean_c",
+      "temperature_min_c",
+      "temperature_max_c",
+      "temperature_range_c",
+      "charge_time_min",
+      "resistance_prior10_median_ohm",
+      "resistance_vs_prior10_ohm",
+      "temperature_prior10_median_c",
+      "temperature_vs_prior10_c",
+      "charge_time_prior10_median_min",
+      "charge_time_vs_prior10_min"
+    ]
+  },
+  "split": {
+    "slides": [
+      6
+    ],
+    "context": "Cell-disjoint, grouped validation on development cells only. Each cell occurs once in the validation folds.",
+    "sources": [
+      "paper §3.3",
+      "data/battery_soh_cycles.csv",
+      "results/run_details.json"
+    ],
+    "trainingCells": 99,
+    "trainingCycles": 79822,
+    "testCells": 25,
+    "testCycles": 20634,
+    "folds": 5,
+    "foldSizes": [
+      20,
+      20,
+      20,
+      20,
+      19
+    ],
+    "seed": 42
+  },
+  "models": {
+    "slides": [
+      7,
+      8,
+      13
+    ],
+    "context": "Held-out test. MAE averages the per-cell errors equally. MSE and R² pool all test cycles.",
+    "sources": [
+      "paper §3 and §4.1",
+      "results/holdout_metrics.csv",
+      "results/holdout_predictions.csv",
+      "results/run_details.json"
+    ],
+    "modelCount": 4,
+    "xgboostTrials": 40,
+    "scores": [
+      {
+        "model": "Bayesian-tuned XGBoost",
+        "mae_pp": "1.131",
+        "mse_pp2": "1.920",
+        "R2": "0.911"
+      },
+      {
+        "model": "Random Forest",
+        "mae_pp": "1.168",
+        "mse_pp2": "2.067",
+        "R2": "0.904"
+      },
+      {
+        "model": "Decision Tree",
+        "mae_pp": "1.366",
+        "mse_pp2": "3.177",
+        "R2": "0.853"
+      },
+      {
+        "model": "Ridge Regression",
+        "mae_pp": "2.068",
+        "mse_pp2": "7.712",
+        "R2": "0.642"
+      }
+    ]
+  },
+  "uncertainty": {
+    "slides": [
+      9
+    ],
+    "context": "Random forest minus XGBoost MAE on the same held-out cells. Paired percentile bootstrap includes zero.",
+    "sources": [
+      "paper §4.1",
+      "results/holdout_battery_mae.csv"
+    ],
+    "difference_pp": 0.037,
+    "CI_percent": 95,
+    "interval_pp": [
+      -0.063,
+      0.122
+    ],
+    "resamples": 5000,
+    "pairedCells": 25,
+    "bootstrapSeed": 42
+  },
+  "repeats": {
+    "slides": [
+      9
+    ],
+    "context": "Additional splits within the 99 development cells. Outer cell-weighted MAE, descriptive only.",
+    "sources": [
+      "paper §3 and §4.2",
+      "results/seed_stability/seed_metrics.csv"
+    ],
+    "splits": 5,
+    "fitCells": 79,
+    "evaluationCells": 20,
+    "innerFolds": 3,
+    "xgboostTrials": 20,
+    "bySeed_pp": [
+      {
+        "seed": 101,
+        "Bayesian-tuned XGBoost": 1.0515730106126775,
+        "Decision Tree": 1.1141942260837363,
+        "Random Forest": 0.9560692148338562,
+        "Ridge Regression": 1.87027312166425
+      },
+      {
+        "seed": 202,
+        "Bayesian-tuned XGBoost": 1.2712353591436636,
+        "Decision Tree": 1.569474160783852,
+        "Random Forest": 1.2633967063175977,
+        "Ridge Regression": 2.2091889640791007
+      },
+      {
+        "seed": 303,
+        "Bayesian-tuned XGBoost": 1.0270532322791095,
+        "Decision Tree": 1.2866020867678916,
+        "Random Forest": 1.1325468130739529,
+        "Ridge Regression": 1.9039817927823428
+      },
+      {
+        "seed": 404,
+        "Bayesian-tuned XGBoost": 1.0227269198401447,
+        "Decision Tree": 1.203048816162421,
+        "Random Forest": 1.0220147868035816,
+        "Ridge Regression": 1.9676487656377504
+      },
+      {
+        "seed": 505,
+        "Bayesian-tuned XGBoost": 1.127733583420508,
+        "Decision Tree": 1.888917158983261,
+        "Random Forest": 1.297500623407148,
+        "Ridge Regression": 2.4520367846729343
+      }
+    ],
+    "summary": {
+      "Bayesian-tuned XGBoost": {
+        "mean_pp": "1.100",
+        "sampleSD_pp": "0.105"
+      },
+      "Decision Tree": {
+        "mean_pp": "1.412",
+        "sampleSD_pp": "0.316"
+      },
+      "Random Forest": {
+        "mean_pp": "1.134",
+        "sampleSD_pp": "0.148"
+      },
+      "Ridge Regression": {
+        "mean_pp": "2.081",
+        "sampleSD_pp": "0.246"
+      }
+    }
+  },
+  "ablation": {
+    "slides": [
+      10,
+      13
+    ],
+    "context": "Grouped five-fold validation, fixed XGBoost configuration. Reduction compares all predictors with cycle number alone. Selected set evaluated only in validation.",
+    "sources": [
+      "paper §4.4",
+      "results/feature_comparison.csv",
+      "results/run_details.json"
+    ],
+    "reductionPercent": 57.8,
+    "rows": [
+      {
+        "features": 1,
+        "name": "Cycle number only",
+        "validationMAE_pp": "2.668"
+      },
+      {
+        "features": 13,
+        "name": "All predictors",
+        "validationMAE_pp": "1.126"
+      },
+      {
+        "features": 7,
+        "name": "Fold-selected predictors",
+        "validationMAE_pp": "1.111"
+      }
+    ]
+  },
+  "importance": {
+    "slides": [
+      11
+    ],
+    "context": "Mean absolute TreeSHAP attribution to XGBoost predictions, weighted equally by cell. Not causal. Change = current value minus prior median.",
+    "sources": [
+      "paper Fig. 5",
+      "results/xgboost_shap_importance.csv"
+    ],
+    "testCells": 25,
+    "cyclesPerCell": 100,
+    "sampledCycles": 2500,
+    "values": [
+      {
+        "feature": "cycle_number",
+        "mean_absolute_shap_pp": 1.8160067
+      },
+      {
+        "feature": "charge_time_vs_prior10_min",
+        "mean_absolute_shap_pp": 0.97336304
+      },
+      {
+        "feature": "charge_time_prior10_median_min",
+        "mean_absolute_shap_pp": 0.6090276
+      },
+      {
+        "feature": "resistance_prior10_median_ohm",
+        "mean_absolute_shap_pp": 0.4890213
+      },
+      {
+        "feature": "charge_time_min",
+        "mean_absolute_shap_pp": 0.40835923
+      },
+      {
+        "feature": "resistance_ohm",
+        "mean_absolute_shap_pp": 0.31005087
+      },
+      {
+        "feature": "temperature_min_c",
+        "mean_absolute_shap_pp": 0.22610542
+      },
+      {
+        "feature": "temperature_range_c",
+        "mean_absolute_shap_pp": 0.15887024
+      },
+      {
+        "feature": "temperature_mean_c",
+        "mean_absolute_shap_pp": 0.11899491
+      },
+      {
+        "feature": "resistance_vs_prior10_ohm",
+        "mean_absolute_shap_pp": 0.11238966
+      },
+      {
+        "feature": "temperature_vs_prior10_c",
+        "mean_absolute_shap_pp": 0.07302527
+      },
+      {
+        "feature": "temperature_prior10_median_c",
+        "mean_absolute_shap_pp": 0.071218126
+      },
+      {
+        "feature": "temperature_max_c",
+        "mean_absolute_shap_pp": 0.03751515
+      }
+    ]
+  },
+  "failure": {
+    "slides": [
+      12,
+      13
+    ],
+    "context": "Held-out cell b2c1. Final error = XGBoost estimate minus measured SOH. Curve uses recorded cycle numbers.",
+    "sources": [
+      "paper §4.3",
+      "results/holdout_predictions.csv"
+    ],
+    "cell": "b2c1",
+    "cycle": 170,
+    "measuredPercent": 75.14,
+    "estimatedPercent": 86.66,
+    "overestimate_pp": 11.52,
+    "curveColumns": [
+      "cycle",
+      "measuredPercent",
+      "estimatedPercent"
+    ],
+    "curve": [
+      [
+        1.0,
+        97.198182,
+        97.378151
+      ],
+      [
+        2.0,
+        97.460955,
+        96.994934
+      ],
+      [
+        3.0,
+        97.536909,
+        96.406548
+      ],
+      [
+        4.0,
+        97.601491,
+        96.962273
+      ],
+      [
+        5.0,
+        97.398245,
+        95.483986
+      ],
+      [
+        6.0,
+        97.411809,
+        96.251022
+      ],
+      [
+        7.0,
+        97.399191,
+        95.912086
+      ],
+      [
+        8.0,
+        97.120427,
+        94.90036
+      ],
+      [
+        9.0,
+        97.196955,
+        96.273605
+      ],
+      [
+        10.0,
+        97.184645,
+        95.920212
+      ],
+      [
+        11.0,
+        96.923164,
+        95.858269
+      ],
+      [
+        12.0,
+        97.015291,
+        96.189957
+      ],
+      [
+        13.0,
+        97.009164,
+        95.323311
+      ],
+      [
+        14.0,
+        96.829364,
+        96.142738
+      ],
+      [
+        15.0,
+        96.857073,
+        95.99585
+      ],
+      [
+        16.0,
+        96.813118,
+        95.740974
+      ],
+      [
+        17.0,
+        96.672527,
+        95.616837
+      ],
+      [
+        18.0,
+        96.698982,
+        95.880669
+      ],
+      [
+        19.0,
+        96.691327,
+        95.855858
+      ],
+      [
+        20.0,
+        96.571491,
+        94.681366
+      ],
+      [
+        21.0,
+        96.570827,
+        95.061089
+      ],
+      [
+        22.0,
+        96.442155,
+        95.027748
+      ],
+      [
+        23.0,
+        96.366245,
+        95.407814
+      ],
+      [
+        24.0,
+        96.361936,
+        95.922531
+      ],
+      [
+        25.0,
+        96.194845,
+        94.807159
+      ],
+      [
+        26.0,
+        96.222945,
+        95.27198
+      ],
+      [
+        27.0,
+        96.184209,
+        95.76326
+      ],
+      [
+        28.0,
+        95.983936,
+        96.020821
+      ],
+      [
+        29.0,
+        96.014973,
+        96.981476
+      ],
+      [
+        30.0,
+        95.954918,
+        95.993599
+      ],
+      [
+        31.0,
+        95.709127,
+        95.038567
+      ],
+      [
+        32.0,
+        95.729055,
+        95.565163
+      ],
+      [
+        33.0,
+        95.649391,
+        95.870819
+      ],
+      [
+        34.0,
+        95.482109,
+        94.963951
+      ],
+      [
+        35.0,
+        95.418673,
+        95.30793
+      ],
+      [
+        36.0,
+        95.362618,
+        95.754738
+      ],
+      [
+        37.0,
+        95.236909,
+        95.036102
+      ],
+      [
+        38.0,
+        95.209736,
+        95.034943
+      ],
+      [
+        39.0,
+        95.144891,
+        96.256012
+      ],
+      [
+        40.0,
+        95.019191,
+        96.103775
+      ],
+      [
+        41.0,
+        94.942127,
+        95.971817
+      ],
+      [
+        42.0,
+        94.757255,
+        96.024269
+      ],
+      [
+        43.0,
+        94.710827,
+        94.875183
+      ],
+      [
+        44.0,
+        94.593645,
+        95.360352
+      ],
+      [
+        45.0,
+        94.413464,
+        92.924004
+      ],
+      [
+        46.0,
+        94.416745,
+        94.903801
+      ],
+      [
+        47.0,
+        94.352791,
+        96.271591
+      ],
+      [
+        48.0,
+        94.096418,
+        94.804672
+      ],
+      [
+        49.0,
+        94.100018,
+        94.316139
+      ],
+      [
+        50.0,
+        94.029336,
+        95.099754
+      ],
+      [
+        51.0,
+        93.7988,
+        94.713219
+      ],
+      [
+        52.0,
+        93.796136,
+        95.144531
+      ],
+      [
+        53.0,
+        93.711936,
+        92.334816
+      ],
+      [
+        54.0,
+        93.482718,
+        94.78743
+      ],
+      [
+        55.0,
+        93.4806,
+        96.951859
+      ],
+      [
+        56.0,
+        93.388936,
+        95.047935
+      ],
+      [
+        57.0,
+        93.192436,
+        94.701576
+      ],
+      [
+        58.0,
+        93.151555,
+        94.840332
+      ],
+      [
+        59.0,
+        93.005064,
+        95.699112
+      ],
+      [
+        60.0,
+        92.829782,
+        94.975983
+      ],
+      [
+        61.0,
+        92.777473,
+        95.886681
+      ],
+      [
+        62.0,
+        92.696964,
+        96.099823
+      ],
+      [
+        63.0,
+        92.5374,
+        95.439697
+      ],
+      [
+        64.0,
+        92.438782,
+        96.757431
+      ],
+      [
+        65.0,
+        92.322327,
+        96.780952
+      ],
+      [
+        66.0,
+        92.215855,
+        94.883949
+      ],
+      [
+        67.0,
+        92.155873,
+        98.045998
+      ],
+      [
+        68.0,
+        91.969,
+        96.694283
+      ],
+      [
+        69.0,
+        91.948555,
+        95.358459
+      ],
+      [
+        70.0,
+        91.818973,
+        96.979919
+      ],
+      [
+        71.0,
+        91.617518,
+        95.83709
+      ],
+      [
+        72.0,
+        91.5214,
+        94.834457
+      ],
+      [
+        73.0,
+        91.437036,
+        96.575905
+      ],
+      [
+        74.0,
+        91.303227,
+        96.286919
+      ],
+      [
+        75.0,
+        91.227055,
+        94.663422
+      ],
+      [
+        76.0,
+        91.069191,
+        96.987221
+      ],
+      [
+        77.0,
+        90.973855,
+        96.690811
+      ],
+      [
+        78.0,
+        90.819874,
+        95.161148
+      ],
+      [
+        79.0,
+        90.648835,
+        95.794289
+      ],
+      [
+        80.0,
+        90.608353,
+        96.007126
+      ],
+      [
+        81.0,
+        90.521835,
+        94.918686
+      ],
+      [
+        82.0,
+        90.31066,
+        95.717255
+      ],
+      [
+        83.0,
+        90.204287,
+        95.904083
+      ],
+      [
+        84.0,
+        90.017872,
+        94.889313
+      ],
+      [
+        85.0,
+        89.955389,
+        96.140877
+      ],
+      [
+        86.0,
+        89.823278,
+        96.159241
+      ],
+      [
+        87.0,
+        89.751493,
+        95.092751
+      ],
+      [
+        88.0,
+        89.616239,
+        97.208473
+      ],
+      [
+        89.0,
+        89.522633,
+        93.936729
+      ],
+      [
+        90.0,
+        89.301938,
+        94.815704
+      ],
+      [
+        91.0,
+        89.176221,
+        97.915726
+      ],
+      [
+        92.0,
+        89.15763,
+        92.466057
+      ],
+      [
+        93.0,
+        88.920605,
+        94.667709
+      ],
+      [
+        94.0,
+        88.797087,
+        95.838295
+      ],
+      [
+        95.0,
+        88.729105,
+        97.488525
+      ],
+      [
+        96.0,
+        88.534198,
+        95.941994
+      ],
+      [
+        97.0,
+        88.46329,
+        96.722374
+      ],
+      [
+        98.0,
+        88.381187,
+        97.065193
+      ],
+      [
+        99.0,
+        88.174186,
+        95.755058
+      ],
+      [
+        100.0,
+        88.030805,
+        95.70343
+      ],
+      [
+        101.0,
+        87.952289,
+        96.764267
+      ],
+      [
+        102.0,
+        87.673675,
+        95.582573
+      ],
+      [
+        103.0,
+        87.573035,
+        94.740173
+      ],
+      [
+        104.0,
+        87.371181,
+        95.191864
+      ],
+      [
+        105.0,
+        87.34262,
+        97.008095
+      ],
+      [
+        106.0,
+        87.092942,
+        95.306557
+      ],
+      [
+        107.0,
+        87.088357,
+        97.098961
+      ],
+      [
+        108.0,
+        86.934984,
+        95.168564
+      ],
+      [
+        109.0,
+        86.675345,
+        95.650085
+      ],
+      [
+        110.0,
+        86.564259,
+        96.339378
+      ],
+      [
+        111.0,
+        86.355313,
+        96.528069
+      ],
+      [
+        112.0,
+        86.219657,
+        96.343513
+      ],
+      [
+        113.0,
+        86.15989,
+        94.884636
+      ],
+      [
+        114.0,
+        85.954271,
+        96.355934
+      ],
+      [
+        115.0,
+        85.867622,
+        96.166901
+      ],
+      [
+        116.0,
+        85.658773,
+        94.654823
+      ],
+      [
+        117.0,
+        85.514941,
+        95.168869
+      ],
+      [
+        118.0,
+        85.310508,
+        93.713249
+      ],
+      [
+        119.0,
+        85.063241,
+        94.738632
+      ],
+      [
+        120.0,
+        85.024113,
+        96.045807
+      ],
+      [
+        121.0,
+        84.82065,
+        92.33313
+      ],
+      [
+        122.0,
+        84.626209,
+        94.162132
+      ],
+      [
+        123.0,
+        84.482139,
+        94.146751
+      ],
+      [
+        124.0,
+        84.298291,
+        95.434143
+      ],
+      [
+        125.0,
+        84.120512,
+        94.541565
+      ],
+      [
+        126.0,
+        83.922765,
+        94.854881
+      ],
+      [
+        127.0,
+        83.779259,
+        95.764236
+      ],
+      [
+        128.0,
+        83.606222,
+        95.509918
+      ],
+      [
+        129.0,
+        83.394685,
+        94.301575
+      ],
+      [
+        130.0,
+        83.260905,
+        95.024582
+      ],
+      [
+        131.0,
+        83.125413,
+        95.062416
+      ],
+      [
+        132.0,
+        82.894244,
+        95.407669
+      ],
+      [
+        133.0,
+        82.691453,
+        94.274246
+      ],
+      [
+        134.0,
+        82.490585,
+        95.544037
+      ],
+      [
+        135.0,
+        82.289679,
+        95.591263
+      ],
+      [
+        136.0,
+        82.094182,
+        95.177353
+      ],
+      [
+        137.0,
+        81.901085,
+        94.874535
+      ],
+      [
+        138.0,
+        81.718829,
+        94.531021
+      ],
+      [
+        139.0,
+        81.52862,
+        94.449432
+      ],
+      [
+        140.0,
+        81.280627,
+        93.432213
+      ],
+      [
+        141.0,
+        81.089595,
+        94.168991
+      ],
+      [
+        142.0,
+        80.886212,
+        92.693123
+      ],
+      [
+        143.0,
+        80.757293,
+        92.549751
+      ],
+      [
+        144.0,
+        80.541589,
+        92.554817
+      ],
+      [
+        145.0,
+        80.379155,
+        92.10553
+      ],
+      [
+        146.0,
+        80.202655,
+        90.774612
+      ],
+      [
+        147.0,
+        80.040981,
+        90.436211
+      ],
+      [
+        148.0,
+        79.85755,
+        88.58931
+      ],
+      [
+        149.0,
+        79.724865,
+        89.161964
+      ],
+      [
+        150.0,
+        79.535256,
+        89.516777
+      ],
+      [
+        151.0,
+        79.3045,
+        88.494148
+      ],
+      [
+        152.0,
+        79.128265,
+        89.281288
+      ],
+      [
+        153.0,
+        78.942396,
+        88.226013
+      ],
+      [
+        154.0,
+        78.746649,
+        87.206024
+      ],
+      [
+        155.0,
+        78.480189,
+        86.400017
+      ],
+      [
+        156.0,
+        78.285862,
+        87.18531
+      ],
+      [
+        157.0,
+        78.102209,
+        87.113312
+      ],
+      [
+        158.0,
+        77.840588,
+        86.058662
+      ],
+      [
+        159.0,
+        77.660409,
+        86.84169
+      ],
+      [
+        160.0,
+        77.449983,
+        86.665588
+      ],
+      [
+        161.0,
+        77.262721,
+        86.541504
+      ],
+      [
+        162.0,
+        76.995384,
+        86.117188
+      ],
+      [
+        163.0,
+        76.809747,
+        86.774162
+      ],
+      [
+        164.0,
+        76.570815,
+        86.585739
+      ],
+      [
+        165.0,
+        76.28825,
+        85.675644
+      ],
+      [
+        166.0,
+        76.107264,
+        86.774933
+      ],
+      [
+        167.0,
+        75.904272,
+        86.896065
+      ],
+      [
+        168.0,
+        75.640532,
+        86.123482
+      ],
+      [
+        169.0,
+        75.380965,
+        86.065849
+      ],
+      [
+        170.0,
+        75.143581,
+        86.659225
+      ]
+    ]
+  }
+}
