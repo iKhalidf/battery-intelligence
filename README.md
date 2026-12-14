@@ -1,7 +1,7 @@
 [![Battery Intelligence — Lithium-ion state of health estimation](.github/cover.png)](https://battery-intelligence-mu.vercel.app/)
 
 <p align="center">
-  Course project for <strong>CEAI 321 — Introduction to Machine Learning</strong> · University of Jeddah · Fall 2026
+  Course project for <strong>CEAI 321 · Introduction to Machine Learning</strong> · University of Jeddah · Fall 2026
 </p>
 
 <p align="center">
