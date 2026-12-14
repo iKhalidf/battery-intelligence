@@ -39,7 +39,14 @@
       <p class="stat"><strong id="cycles"></strong> cycles</p>
       <p class="stat"><strong id="protocols"></strong> charging protocols</p>
     </div>
-    <div class="source">Stanford–MIT–Toyota Research Institute</div>
+    <div class="source">
+      <div class="source-logos" aria-hidden="true">
+        <img src="./src/assets/dataset/stanford.png" width="126" alt="">
+        <img src="./src/assets/dataset/mit.svg" width="91" alt="">
+        <img src="./src/assets/dataset/tri.svg" width="174" alt="">
+      </div>
+      Stanford–MIT–Toyota Research Institute
+    </div>
   </section>
   <div id="number" aria-live="polite"></div>
   <nav aria-label="Presentation controls">

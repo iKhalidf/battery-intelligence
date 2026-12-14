@@ -43,6 +43,14 @@ async function run(){
      }
    }
    if(fallback)continue
+   if(i===3){
+     const marks=page.locator('#dataset .source-logos img')
+     assert.equal(await marks.count(),3)
+     assert.ok(await marks.evaluateAll(async imgs=>{
+       await Promise.all(imgs.map(img=>img.decode()))
+       return imgs.every(img=>img.src.startsWith('data:image/')&&img.naturalWidth>0)
+     }))
+   }
    if(i===2){
      assert.equal(await page.locator('.health-question').evaluate(el=>Number(getComputedStyle(el).opacity)),1-phase)
      assert.equal(await page.locator('.health-answer').evaluate(el=>Number(getComputedStyle(el).opacity)),phase)

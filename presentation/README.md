@@ -30,4 +30,6 @@ After changing the 3D scene, run `npm run check -- --fallback` and rebuild. Run 
 
 ## Dependencies
 
+Slide 03 credits the dataset producers with the [Stanford wordmark](https://identity.stanford.edu/visual-identity/stanford-logos/wordmarks/), [MIT logo](https://commons.wikimedia.org/wiki/File:MIT_2023_red_logo.svg) and [Toyota Research Institute logo](https://www.tri.global/themes/custom/tri_global/assets/images/tri-logo-white-bg.svg).
+
 DM Sans is included with its OFL in `src/assets/LICENSE`. Three.js uses the MIT license in `THREE-LICENSE.txt`. GSAP 3.13.0 uses the [standard GSAP license](https://gsap.com/standard-license/). Vite and Playwright are development tools.

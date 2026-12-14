@@ -49,6 +49,8 @@ b{font-weight:670}
 .counts h2{margin-bottom:60px}
 .counts p{font-size:51px;letter-spacing:-.036em;font-weight:425;color:#386880;line-height:1.54}
 .counts strong{color:var(--navy);font-weight:640}
+.source-logos{display:flex;align-items:center;justify-content:space-between;margin-bottom:27px}
+.source-logos img{display:block;height:auto}
 nav,aside{position:absolute;left:50%;transform:translateX(-50%);background:#102f46ed;color:white;z-index:8;box-shadow:0 9px 30px #0c30412e}
 nav{bottom:24px;display:flex;padding:4px 12px;border-radius:40px;transition:opacity .25s;opacity:0;pointer-events:none}
 nav.show,nav:focus-visible,nav:has(:focus-visible){opacity:1;pointer-events:auto}
